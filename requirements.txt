@@ -1,0 +1,25 @@
+# CureConflict Core Dependencies
+Django>=5.0,<6.0
+djangorestframework>=3.15.0
+django-filter>=24.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Asynchronous Tasks & Pipeline
+celery>=5.3.0
+redis>=5.0.0
+
+# NLP & Data Processing
+spacy>=3.7.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# Linking & Vector Search
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
+
+# Strategic Modeling & ML
+nashpy>=0.0.40
+xgboost>=2.0.0
+shap>=0.45.0
+scikit-learn>=1.4.0

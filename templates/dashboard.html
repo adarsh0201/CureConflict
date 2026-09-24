@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Top Hero Banner & Bilateral Selector -->
+    <section class="pair-selector-strip glass-card">
+        <div class="selector-header">
+            <div class="section-title-wrap">
+                <span class="badge-accent">STRATEGIC THEATER</span>
+                <h1 class="page-title">Bilateral Conflict & Equilibrium Monitor</h1>
+            </div>
+            <div class="pair-tabs" id="pair-tabs-container">
+                <!-- Dynamically populated or static fallback -->
+                <button class="pair-tab active" data-pair="IND-PAK" data-pair-id="2">
+                    <span class="flag-icon">🇮🇳 🇵🇰</span>
+                    <span class="pair-name">India ↔ Pakistan</span>
+                    <span class="pair-badge badge-warning">High Watch</span>
+                </button>
+                <button class="pair-tab" data-pair="CHN-IND" data-pair-id="1">
+                    <span class="flag-icon">🇨🇳 🇮🇳</span>
+                    <span class="pair-name">China ↔ India</span>
+                    <span class="pair-badge badge-neutral">Active</span>
+                </button>
+                <button class="pair-tab" data-pair="RUS-UKR" data-pair-id="4">
+                    <span class="flag-icon">🇷🇺 🇺🇦</span>
+                    <span class="pair-name">Russia ↔ Ukraine</span>
+                    <span class="pair-badge badge-danger">Conflict</span>
+                </button>
+                <button class="pair-tab" data-pair="ISR-PSE" data-pair-id="3">
+                    <span class="flag-icon">🇮🇱 🇵🇸</span>
+                    <span class="pair-name">Israel ↔ Palestine</span>
+                    <span class="pair-badge badge-danger">Conflict</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards Ribbon -->
+        <div class="metrics-grid">
+            <div class="kpi-card glass-panel">
+                <div class="kpi-header">
+                    <span class="kpi-title">TENSION SCORE</span>
+                    <span class="kpi-badge kpi-badge-warn" id="kpi-goldstein-badge">Moderate Tension</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-num text-warning" id="kpi-goldstein-val">-3.42</span>
+                    <span class="kpi-unit">/ 10.0</span>
+                </div>
+                <div class="kpi-subtext">Goldstein Scale 30-day moving average</div>
+                <div class="kpi-bar-track">
+                    <div class="kpi-bar-fill fill-warning" id="kpi-goldstein-bar" style="width: 65%;"></div>
+                </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+                <div class="kpi-header">
+                    <span class="kpi-title">3-MO ESCALATION PROBABILITY</span>
+                    <span class="kpi-badge kpi-badge-info">ViEWS Calibrated</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-num text-danger" id="kpi-risk-val">42.8%</span>
+                    <span class="kpi-ci font-mono" id="kpi-risk-ci">[34.5% – 51.2%]</span>
+                </div>
+                <div class="kpi-subtext">Calibrated Walk-forward XGBoost model</div>
+                <div class="kpi-bar-track">
+                    <div class="kpi-bar-fill fill-danger" id="kpi-risk-bar" style="width: 42.8%;"></div>
+                </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+                <div class="kpi-header">
+                    <span class="kpi-title">NASH EQUILIBRIUM</span>
+                    <span class="kpi-badge kpi-badge-success" id="kpi-nash-type">Pure Strategy</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-state font-mono text-cyan" id="kpi-nash-state">(Escalate, Escalate)</span>
+                </div>
+                <div class="kpi-subtext" id="kpi-nash-sub">Security Dilemma / Prisoner's Trap</div>
+                <div class="kpi-bar-track">
+                    <div class="kpi-bar-fill fill-cyan" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+                <div class="kpi-header">
+                    <span class="kpi-title">INGESTED DATA FEED</span>
+                    <span class="kpi-badge kpi-badge-neutral">GDELT 2.0</span>
+                </div>
+                <div class="kpi-value-row">
+                    <span class="kpi-num text-primary" id="kpi-event-count">128</span>
+                    <span class="kpi-unit">Events Tagged</span>
+                </div>
+                <div class="kpi-subtext">NER Extracted + Sentiment Scored</div>
+                <div class="kpi-bar-track">
+                    <div class="kpi-bar-fill fill-primary" style="width: 85%;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dual-Column Analysis Workspace -->
+    <div class="analysis-workspace-grid">
+        <!-- LEFT COLUMN: Strategic Modeling & Deep Analytics -->
+        <div class="workspace-col col-left">
+            <!-- 1. Strategic Game Theory Matrix -->
+            <div class="dashboard-card glass-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon icon-cyan">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="3" y1="12" x2="21" y2="12"></line>
+                                <line x1="12" y1="3" x2="12" y2="21"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Strategic Game Theory & Nash Equilibrium</h2>
+                            <p class="card-subtitle">Normal-form 2-Player Non-Cooperative Strategic Matrix (Computed via <code class="code-tag">nashpy</code>)</p>
+                        </div>
+                    </div>
+                    <div class="card-controls">
+                        <span class="status-pill status-solved" id="matrix-status-pill">Solved Nash Equilibrium</span>
+                    </div>
+                </div>
+
+                <div class="game-matrix-container">
+                    <div class="matrix-wrapper">
+                        <!-- Player B Header -->
+                        <div class="matrix-top-header">
+                            <span class="player-label label-player-b" id="player-b-name">Player B (Pakistan)</span>
+                        </div>
+                        <div class="matrix-grid-layout">
+                            <!-- Player A Sidebar -->
+                            <div class="matrix-side-header">
+                                <span class="player-label label-player-a" id="player-a-name">Player A (India)</span>
+                            </div>
+                            
+                            <!-- 2x2 Matrix Table -->
+                            <div class="matrix-table-wrap">
+                                <div class="matrix-col-labels">
+                                    <div class="col-label">De-escalate (Peace)</div>
+                                    <div class="col-label">Escalate (Deterrence)</div>
+                                </div>
+                                <div class="matrix-rows">
+                                    <!-- Row 1: Player A De-escalate -->
+                                    <div class="matrix-row">
+                                        <div class="row-label">De-escalate</div>
+                                        <div class="matrix-cell" id="cell-0-0">
+                                            <div class="cell-coords">(De-esc, De-esc)</div>
+                                            <div class="payoff-scores">
+                                                <span class="payoff-a">+4.5</span>
+                                                <span class="payoff-sep">,</span>
+                                                <span class="payoff-b">+4.5</span>
+                                            </div>
+                                            <div class="cell-desc">Mutual De-escalation (Pareto Optimal)</div>
+                                        </div>
+                                        <div class="matrix-cell" id="cell-0-1">
+                                            <div class="cell-coords">(De-esc, Esc)</div>
+                                            <div class="payoff-scores">
+                                                <span class="payoff-a">-6.0</span>
+                                                <span class="payoff-sep">,</span>
+                                                <span class="payoff-b">+7.0</span>
+                                            </div>
+                                            <div class="cell-desc">Sucker's Payoff / Advantage</div>
+                                        </div>
+                                    </div>
+                                    <!-- Row 2: Player A Escalate -->
+                                    <div class="matrix-row">
+                                        <div class="row-label">Escalate</div>
+                                        <div class="matrix-cell" id="cell-1-0">
+                                            <div class="cell-coords">(Esc, De-esc)</div>
+                                            <div class="payoff-scores">
+                                                <span class="payoff-a">+7.0</span>
+                                                <span class="payoff-sep">,</span>
+                                                <span class="payoff-b">-6.0</span>
+                                            </div>
+                                            <div class="cell-desc">Advantage / Sucker's Payoff</div>
+                                        </div>
+                                        <div class="matrix-cell equilibrium-cell" id="cell-1-1">
+                                            <div class="cell-coords">(Esc, Esc) <span class="eq-badge">★ NASH EQ</span></div>
+                                            <div class="payoff-scores">
+                                                <span class="payoff-a">-3.5</span>
+                                                <span class="payoff-sep">,</span>
+                                                <span class="payoff-b">-3.5</span>
+                                            </div>
+                                            <div class="cell-desc">Mutual Deterrence / Standoff</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strategic Insights Panel -->
+                    <div class="matrix-insight-box">
+                        <div class="insight-header">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span class="insight-title">EQUILIBRIUM INTERPRETATION</span>
+                        </div>
+                        <p class="insight-text" id="equilibrium-explanation">
+                            Strict dominant strategy equilibrium detected at <strong>(Escalate, Escalate)</strong>. Neither actor can unilaterally improve their payoff without cooperation mechanisms. Corresponds to classical Security Dilemma tension structure.
+                        </p>
+                        <div class="feature-drivers-tags">
+                            <span class="driver-label">Real Feature Drivers:</span>
+                            <span class="driver-tag">LoC Ceasefire Breaches (+1.8)</span>
+                            <span class="driver-tag">Bilateral Trade Friction (+0.9)</span>
+                            <span class="driver-tag">Diplomatic Retaliation Rhetoric (+2.1)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SHAP Explainability & Feature Contribution -->
+            <div class="dashboard-card glass-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon icon-purple">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">ML Forecasting & SHAP Feature Breakdown</h2>
+                            <p class="card-subtitle">Transparent feature attribution explaining the 3-month risk forecast</p>
+                        </div>
+                    </div>
+                    <div class="card-controls">
+                        <span class="font-mono text-muted text-xs">Model: xgb-v0.1-walkforward</span>
+                    </div>
+                </div>
+
+                <div class="shap-container">
+                    <div class="shap-chart-wrapper">
+                        <canvas id="shap-chart" height="180"></canvas>
+                    </div>
+                    <div class="shap-methodology-note">
+                        <span class="methodology-pill">ViEWS Methodology</span>
+                        <span>Calibrated probability forecasts evaluated via <strong>Brier Scores</strong> across walk-forward historical slices. No point-date predictions.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Tension Trend Timeline -->
+            <div class="dashboard-card glass-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon icon-amber">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">30-Day Rolling Goldstein Sentiment Index</h2>
+                            <p class="card-subtitle">Aggregated news conflict/cooperation trajectory from GDELT event stream</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="tension-trend-chart" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Real-Time Event Stream & API Inspector -->
+        <div class="workspace-col col-right">
+            <!-- 1. Live Processed Event Feed -->
+            <div class="dashboard-card glass-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon icon-emerald">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                                <circle cx="5" cy="19" r="1"></circle>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Enriched Event Stream</h2>
+                            <p class="card-subtitle">NLP NER tagged, CAMEO categorized & sentiment scored events</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="category-filters">
+                    <button class="cat-filter-btn active" data-category="ALL">All</button>
+                    <button class="cat-filter-btn" data-category="POLITICS">Politics</button>
+                    <button class="cat-filter-btn" data-category="MILITARY">Military</button>
+                    <button class="cat-filter-btn" data-category="DIPLOMACY">Diplomacy</button>
+                    <button class="cat-filter-btn" data-category="BUSINESS">Economy</button>
+                    <button class="cat-filter-btn" data-category="CRIME">Crime</button>
+                </div>
+
+                <!-- Event Cards List -->
+                <div class="events-feed-list" id="events-feed-list">
+                    <!-- Dynamic events loaded here -->
+                    <div class="event-feed-loader">
+                        <div class="spinner"></div>
+                        <span>Connecting to CureConflict Data Engine...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Live API Explorer -->
+            <div class="dashboard-card glass-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon icon-blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Live REST API Explorer</h2>
+                            <p class="card-subtitle">Query endpoints directly and inspect real JSON responses</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="api-explorer-box">
+                    <div class="api-query-bar">
+                        <span class="api-method">GET</span>
+                        <select class="api-endpoint-select" id="api-endpoint-select">
+                            <option value="/api/events/">/api/events/?territory=IND</option>
+                            <option value="/api/pairs/">/api/pairs/</option>
+                            <option value="/api/territories/">/api/territories/</option>
+                            <option value="/api/sources/">/api/sources/</option>
+                            <option value="/api/payoff-matrices/">/api/payoff-matrices/</option>
+                            <option value="/api/risk-scores/">/api/risk-scores/</option>
+                        </select>
+                        <button class="api-send-btn" id="api-send-btn">Send Request</button>
+                    </div>
+                    <div class="api-response-wrapper">
+                        <div class="api-res-meta">
+                            <span class="font-mono text-xs text-success" id="api-res-status">STATUS 200 OK</span>
+                            <span class="font-mono text-xs text-muted" id="api-res-time">32ms</span>
+                        </div>
+                        <pre class="api-json-display font-mono" id="api-json-display"><code>// Response will render here...</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
