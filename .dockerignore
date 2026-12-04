@@ -1,0 +1,40 @@
+# Local Python Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Local Databases & Dumps
+db.sqlite3
+db.sqlite3-journal
+datadump*.json
+*.sql
+
+# Celery Beat Local State
+celerybeat-schedule*
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / Frontend Tooling
+node_modules/
+package-lock.json
+
+# Collected Static Files (generated inside container)
+staticfiles/
+
+# Git & IDE Metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+scratch/
+*.log

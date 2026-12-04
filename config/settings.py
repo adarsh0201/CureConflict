@@ -1,9 +1,15 @@
 """
 Django settings for CureConflict project.
 """
-
+from celery.schedules import crontab
 from pathlib import Path
 import os
+
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -50,6 +56,12 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+try:
+    import whitenoise  # noqa
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+except ImportError:
+    pass
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -71,17 +83,75 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database configuration
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "cureconflict"),
-        "USER": os.environ.get("DB_USER", "postgres"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "Aadarsh@020605"),
-        "HOST": os.environ.get("DB_HOST", "localhost"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
+# Database configuration: PostgreSQL with automatic fallback to SQLite
+POSTGRES_DB = os.environ.get("DB_NAME", "cureconflict_db")
+POSTGRES_USER = os.environ.get("DB_USER", "postgres")
+POSTGRES_PASSWORD = os.environ.get("DB_PASSWORD", "Aadarsh@020605")
+POSTGRES_HOST = os.environ.get("DB_HOST", "localhost")
+POSTGRES_PORT = os.environ.get("DB_PORT", "5432")
+
+force_db = os.environ.get("FORCE_DB", "").lower()
+
+if force_db == "postgres":
+    USE_POSTGRES = True
+elif force_db == "sqlite":
+    USE_POSTGRES = False
+else:
+    # Auto-detect: probe socket and credentials to ensure PostgreSQL is reachable
+    USE_POSTGRES = False
+    try:
+        import socket
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1.0)
+        sock_check = s.connect_ex((POSTGRES_HOST, int(POSTGRES_PORT)))
+        s.close()
+
+        if sock_check == 0:
+            import psycopg
+            conn = psycopg.connect(
+                dbname=POSTGRES_DB,
+                user=POSTGRES_USER,
+                password=POSTGRES_PASSWORD,
+                host=POSTGRES_HOST,
+                port=POSTGRES_PORT,
+                connect_timeout=2,
+            )
+            conn.close()
+            USE_POSTGRES = True
+    except Exception:
+        USE_POSTGRES = False
+
+if USE_POSTGRES:
+    USE_POSTGIS = os.environ.get("USE_POSTGIS", "False").lower() in ("true", "1", "yes")
+    if USE_POSTGIS and "django.contrib.gis" not in INSTALLED_APPS:
+        INSTALLED_APPS.append("django.contrib.gis")
+
+    DATABASES = {
+        "default": {
+            "ENGINE": (
+                "django.contrib.gis.db.backends.postgis"
+                if USE_POSTGIS
+                else "django.db.backends.postgresql"
+            ),
+            "NAME": POSTGRES_DB,
+            "USER": POSTGRES_USER,
+            "PASSWORD": POSTGRES_PASSWORD,
+            "HOST": POSTGRES_HOST,
+            "PORT": POSTGRES_PORT,
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    USE_POSTGIS = False
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            "OPTIONS": {
+                "timeout": 30,
+            },
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -128,7 +198,46 @@ REST_FRAMEWORK = {
 # Celery Configuration
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+
+# Neo4j Knowledge Graph Configuration (runs alongside PostgreSQL)
+NEO4J_URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USER = os.environ.get("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", "cureconflict_neo4j")
+
+# Provisional Unrest Meter & Temporal Snapshot Configuration
+UNREST_STRUCTURAL_WEIGHT = float(os.environ.get("UNREST_STRUCTURAL_WEIGHT", "0.60"))
+UNREST_EVENT_WEIGHT = float(os.environ.get("UNREST_EVENT_WEIGHT", "0.40"))
+UNREST_GDELT_WINDOW_DAYS = int(os.environ.get("UNREST_GDELT_WINDOW_DAYS", "30"))
+MAX_SNAPSHOT_AGE_YEARS = int(os.environ.get("MAX_SNAPSHOT_AGE_YEARS", "150"))
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_TASK_ALWAYS_EAGER", "False").lower() in ("true", "1", "yes")
+
+CELERY_BEAT_SCHEDULE = {
+    "ingest-rss-every-30-minutes": {
+        "task": "ingestion.tasks.ingest_rss_task",
+        "schedule": crontab(minute="*/30"),
+    },
+    "ingest-gdelt-every-hour": {
+        "task": "ingestion.tasks.ingest_gdelt_task",
+        "schedule": crontab(minute=0),
+    },
+    "compute-equilibria-every-2-hours": {
+        "task": "gametheory.tasks.compute_all_equilibria_task",
+        "schedule": crontab(minute=15, hour="*/2"),
+    },
+    "index-precedents-every-hour": {
+        "task": "linking.tasks.index_event_precedents_task",
+        "schedule": crontab(minute=45),
+    },
+    "train-risk-model-daily": {
+        "task": "prediction.tasks.train_prediction_pipeline_task",
+        "schedule": crontab(minute=0, hour=3),
+    },
+    "refresh-unrest-meters-every-7-days": {
+        "task": "prediction.tasks.refresh_all_unrest_meters_task",
+        "schedule": crontab(minute=30, hour=2, day_of_week="sunday"),
+    },
+}

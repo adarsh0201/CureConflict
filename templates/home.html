@@ -1,161 +1,81 @@
 {% extends "base.html" %}
 
-{% block extra_head %}
-<!-- Globe.gl from jsDelivr -->
-<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
-{% endblock %}
+{% block title %}CureConflict — Understanding the Pulse of Our World{% endblock %}
 
 {% block content %}
-<div class="hologram-home-container">
-    <!-- Hero Header & Quick Telemetry -->
-    <div class="hologram-hero-overlay">
-        <div class="hero-badge-wrap">
-            <span class="badge-holo"><span class="holo-dot"></span> PLANETARY SURVEILLANCE & MODELING</span>
-            <span class="live-clock font-mono" id="holo-clock">00:00:00 UTC</span>
+<main>
+    <!-- Hero Section -->
+    <section class="landing-hero">
+        <div class="hero-eyebrow">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+                <path d="M8 12l2.5 2.5L16 9"></path>
+            </svg>
+            Open Global Observatory
         </div>
-        
-        <h1 class="hero-title">
-            Global Tension & <span class="text-gradient">Conflict Resolution</span>
-        </h1>
-        <p class="hero-desc">
-            Interact with the 3D Holographic Earth. Hover or select any sovereign territory to inspect real-time tension indices, bilateral dispute fronts, and strategic Nash equilibrium modeling.
+
+        <h1 class="hero-title">Understanding the pulse of our world through data.</h1>
+
+        <p class="hero-subtitle">
+            Discover how nations grow, cooperate, and navigate global events. CureConflict brings together geography, economic history, climate science, and real-time world news on one calm, interactive Earth.
         </p>
 
-        <!-- Quick Jump Buttons & Search -->
-        <div class="hero-actions-row">
-            <div class="country-search-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input type="text" id="globe-country-search" placeholder="Search country (e.g. India, Pakistan, Ukraine, China)..." />
-            </div>
-            
-            <a href="/dashboard/" class="launch-dashboard-btn">
-                <span>Launch Bilateral Dashboard</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="hero-actions">
+            <a href="/explore/" class="nat-btn-primary" style="padding: 0.85rem 1.85rem; font-size: 1.05rem;">
+                Open Interactive Globe
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
             </a>
+            <a href="#pillars" class="nat-btn-secondary" style="padding: 0.85rem 1.65rem; font-size: 1.05rem;">
+                How It Works
+            </a>
         </div>
+    </section>
 
-        <!-- Hotspot Quick Focus Pills -->
-        <div class="hotspot-pills-row">
-            <span class="hotspot-label font-mono">PRIORITY THEATERS:</span>
-            <button class="hotspot-pill active" data-iso3="IND" data-lat="20.5937" data-lng="78.9629">🇮🇳 India</button>
-            <button class="hotspot-pill" data-iso3="PAK" data-lat="30.3753" data-lng="69.3451">🇵🇰 Pakistan</button>
-            <button class="hotspot-pill" data-iso3="CHN" data-lat="35.8617" data-lng="104.1954">🇨🇳 China</button>
-            <button class="hotspot-pill" data-iso3="UKR" data-lat="48.3794" data-lng="31.1656">🇺🇦 Ukraine</button>
-            <button class="hotspot-pill" data-iso3="RUS" data-lat="61.5240" data-lng="105.3188">🇷🇺 Russia</button>
-            <button class="hotspot-pill" data-iso3="ISR" data-lat="31.0461" data-lng="34.8516">🇮🇱 Israel</button>
-            <button class="hotspot-pill" data-iso3="USA" data-lat="37.0902" data-lng="-95.7129">🇺🇸 United States</button>
-        </div>
-    </div>
-
-    <!-- 3D Hologram Globe Canvas Container -->
-    <div class="globe-viewport-wrapper">
-        <div id="globe-canvas-container"></div>
-        
-        <!-- Ambient Hologram Rings & Scanline Overlay -->
-        <div class="holo-grid-ring"></div>
-        <div class="holo-scanlines"></div>
-        
-        <!-- Globe Controls Widget -->
-        <div class="globe-controls-widget glass-panel">
-            <button class="globe-ctrl-btn" id="btn-toggle-spin" title="Toggle Auto-Rotation">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="23 4 23 10 17 10"></polyline>
-                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                </svg>
-                <span id="spin-btn-text">Pause Spin</span>
-            </button>
-            <button class="globe-ctrl-btn" id="btn-reset-view" title="Reset Camera">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <!-- Three Pillars Section -->
+    <section id="pillars" class="pillars-section">
+        <article class="pillar-card">
+            <div class="pillar-icon icon-sage">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"></circle>
-                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                    <path d="M2 12h20"></path>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                 </svg>
-                <span>Reset View</span>
-            </button>
-            <button class="globe-ctrl-btn" id="btn-toggle-arcs" title="Toggle Conflict Arcs">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M8 12a4 4 0 0 1 8 0"></path>
+            </div>
+            <h3>Rich Nation Context</h3>
+            <p>
+                Click any country on the 3D globe to read its story—combining REST Countries geography, World Bank economic trends, and NOAA climate patterns.
+            </p>
+        </article>
+
+        <article class="pillar-card">
+            <div class="pillar-icon icon-sand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20v-6M6 20V10M18 20V4"></path>
                 </svg>
-                <span>Conflict Arcs: ON</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Interactive Country HUD Card (Appears on Hover / Click) -->
-    <div class="country-hud-card glass-card" id="country-hud-card">
-        <div class="hud-header">
-            <div class="hud-flag-title">
-                <span class="hud-flag" id="hud-flag">🇮🇳</span>
-                <div>
-                    <h2 class="hud-country-name" id="hud-country-name">India</h2>
-                    <span class="hud-iso-code font-mono" id="hud-iso-code">IND / IN • South Asia</span>
-                </div>
             </div>
-            <span class="hud-status-badge badge-warning" id="hud-status-badge">Moderate Tension</span>
-        </div>
+            <h3>Clear Stability Meter</h3>
+            <p>
+                Complex Game Theory and machine learning forecasts are translated into a simple, readable 3-month Unrest Meter so anyone can understand regional dynamics.
+            </p>
+        </article>
 
-        <div class="hud-body">
-            <div class="hud-stats-grid">
-                <div class="hud-stat-box">
-                    <span class="hud-stat-label">30D GOLDSTEIN INDEX</span>
-                    <span class="hud-stat-value text-warning" id="hud-goldstein">-3.42 / 10.0</span>
-                </div>
-                <div class="hud-stat-box">
-                    <span class="hud-stat-label">3-MO ESCALATION RISK</span>
-                    <span class="hud-stat-value text-danger" id="hud-risk">42.8% (ViEWS)</span>
-                </div>
-                <div class="hud-stat-box">
-                    <span class="hud-stat-label">ACTIVE THEATERS</span>
-                    <span class="hud-stat-value font-mono text-cyan" id="hud-theaters">PAK, CHN</span>
-                </div>
-                <div class="hud-stat-box">
-                    <span class="hud-stat-label">STRATEGIC POSTURE</span>
-                    <span class="hud-stat-value text-success" id="hud-posture">Deterrence / Defense</span>
-                </div>
+        <article class="pillar-card">
+            <div class="pillar-icon icon-soil">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                    <path d="M18 14h-8"></path>
+                    <path d="M15 18h-5"></path>
+                    <path d="M10 6h8v4h-8V6Z"></path>
+                </svg>
             </div>
-
-            <div class="hud-summary-box">
-                <span class="hud-section-title font-mono">INTELLIGENCE BRIEF</span>
-                <p class="hud-summary-text" id="hud-summary">
-                    Bilateral tracking with Pakistan (LoC Ceasefire Breaches & Diplomatic Standoff) and China (LAC Eastern Ladakh Border Management).
-                </p>
-            </div>
-
-            <div class="hud-actions-row">
-                <a href="/dashboard/" class="hud-cta-btn" id="hud-cta-link">
-                    <span>Open Bilateral Matrix Analysis</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Active Conflict Arcs Legend Ribbon -->
-    <div class="hologram-footer-legend glass-panel">
-        <div class="legend-item">
-            <span class="legend-line line-red"></span>
-            <span class="legend-text">Active War / High Conflict (RUS-UKR, ISR-PSE)</span>
-        </div>
-        <div class="legend-item">
-            <span class="legend-line line-amber"></span>
-            <span class="legend-text">High Watch / Ceasefire Friction (IND-PAK)</span>
-        </div>
-        <div class="legend-item">
-            <span class="legend-line line-cyan"></span>
-            <span class="legend-text">Managed Border Standoff (CHN-IND)</span>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script src="/static/js/globe.js"></script>
+            <h3>Curated Live News</h3>
+            <p>
+                Read verified international headlines from GDELT and global news feeds, automatically sorted into Politics, Diplomacy, Economy, and Science.
+            </p>
+        </article>
+    </section>
+</main>
 {% endblock %}

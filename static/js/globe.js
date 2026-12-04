@@ -233,11 +233,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Concentric Rings for Glowing Conflict Hotspots
     const ringsData = [
-        { lat: countryData.RUS.lat, lng: countryData.RUS.lng, maxR: 6, propagationSpeed: 2.5, repeatPeriod: 1200, color: () => '#ef4444' },
-        { lat: countryData.UKR.lat, lng: countryData.UKR.lng, maxR: 5, propagationSpeed: 2.0, repeatPeriod: 1000, color: () => '#ef4444' },
-        { lat: countryData.ISR.lat, lng: countryData.ISR.lng, maxR: 5, propagationSpeed: 2.2, repeatPeriod: 1100, color: () => '#ef4444' },
-        { lat: countryData.IND.lat, lng: countryData.IND.lng, maxR: 4.5, propagationSpeed: 1.8, repeatPeriod: 1500, color: () => '#06b6d4' },
-        { lat: countryData.PAK.lat, lng: countryData.PAK.lng, maxR: 4.5, propagationSpeed: 1.8, repeatPeriod: 1500, color: () => '#f59e0b' },
+        { lat: countryData.RUS.lat, lng: countryData.RUS.lng, maxR: 6, propagationSpeed: 2.5, repeatPeriod: 1200, color: '#ef4444' },
+        { lat: countryData.UKR.lat, lng: countryData.UKR.lng, maxR: 5, propagationSpeed: 2.0, repeatPeriod: 1000, color: '#ef4444' },
+        { lat: countryData.ISR.lat, lng: countryData.ISR.lng, maxR: 5, propagationSpeed: 2.2, repeatPeriod: 1100, color: '#ef4444' },
+        { lat: countryData.IND.lat, lng: countryData.IND.lng, maxR: 4.5, propagationSpeed: 1.8, repeatPeriod: 1500, color: '#06b6d4' },
+        { lat: countryData.PAK.lat, lng: countryData.PAK.lng, maxR: 4.5, propagationSpeed: 1.8, repeatPeriod: 1500, color: '#f59e0b' },
     ];
 
     let globe = null;
@@ -289,6 +289,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!container) return;
 
         try {
+            // Ensure Globe is defined
+            if (typeof Globe === 'undefined') {
+                throw new Error("Globe is not defined (CDN script failed to load).");
+            }
+
             globe = Globe()(container)
                 // Transparent background so the website starry space wallpaper shines through seamlessly
                 .backgroundColor('rgba(0,0,0,0)')
@@ -302,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .polygonAltitude(0.01) // Starts at base, transitions up
                 .polygonCapColor(feat => getCountryCapColor(feat, feat === hoveredCountry))
                 .polygonSideColor(feat => getCountrySideColor(feat, feat === hoveredCountry))
-                .polygonStrokeColor(() => '#00e5ff')
+                .polygonStrokeColor('#00e5ff')
 
                 // 2. Rich HTML Hover Tooltip Label
                 .polygonLabel(({ properties: d }) => {
@@ -419,9 +424,20 @@ document.addEventListener("DOMContentLoaded", () => {
             // Adjust Globe sizing and Controls
             globe.width(container.clientWidth);
             globe.height(container.clientHeight);
-            globe.controls().autoRotate = true;
-            globe.controls().autoRotateSpeed = 1.2;
-            globe.controls().enableZoom = true;
+            
+            // Defensively check for controls before setting them
+            setTimeout(() => {
+                try {
+                    const ctrl = globe.controls();
+                    if (ctrl) {
+                        ctrl.autoRotate = true;
+                        ctrl.autoRotateSpeed = 1.2;
+                        ctrl.enableZoom = true;
+                    }
+                } catch (e) {
+                    console.warn("Could not set globe controls:", e);
+                }
+            }, 100);
 
             // 6. Fetch the GeoJSON Boundary Dataset & Animate 3D Extrusion Elevation
             fetch('/static/data/ne_110m_admin_0_countries.geojson')
@@ -441,9 +457,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         // Smooth 3D extrusion transition (4000ms duration)
                         setTimeout(() => {
-                            globe
-                                .polygonsTransitionDuration(4000)
-                                .polygonAltitude(getCountryAltitude);
+                            try {
+                                globe
+                                    .polygonsTransitionDuration(4000)
+                                    .polygonAltitude(getCountryAltitude);
+                            } catch (e) {}
                         }, 1200);
                     }
                 })
@@ -459,7 +477,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (err) {
             console.warn("Globe.gl initialization note:", err);
-            renderFallbackGlobe(container);
+            // Pass the error message to the fallback renderer so the user can see it
+            renderFallbackGlobe(container, err.message || err.toString());
         }
 
         setupControls();
@@ -608,12 +627,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Fallback 3D Canvas in case of WebGL / network latency
-    function renderFallbackGlobe(container) {
+    function renderFallbackGlobe(container, errorMsg = "") {
         container.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#06b6d4; font-family:'Outfit',sans-serif;">
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:#06b6d4; font-family:'Outfit',sans-serif; text-align:center; padding: 20px;">
                 <div style="font-size:3rem; margin-bottom:1rem; animation: pulseGlow 2s infinite;">🌐</div>
-                <h3 style="font-size:1.4rem; font-weight:700;">3D Holographic Globe Initialized</h3>
-                <p style="color:#94a3b8; font-size:0.9rem; margin-top:0.5rem;">Select any hotspot pill above to inspect tactical country intelligence.</p>
+                <h3 style="font-size:1.4rem; font-weight:700;">3D Holographic Globe Failed to Load</h3>
+                <p style="color:#94a3b8; font-size:0.9rem; margin-top:0.5rem;">The WebGL context crashed or failed to initialize.</p>
+                ${errorMsg ? `<p style="color:#ef4444; font-size:0.8rem; margin-top:1rem; font-family:monospace; background:rgba(220,38,38,0.1); padding:10px; border-radius:5px; border:1px solid #ef4444;">Error: ${errorMsg}</p>` : ''}
             </div>
         `;
     }

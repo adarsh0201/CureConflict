@@ -46,3 +46,8 @@ staticfiles/
 *.swp
 *~
 .DS_Store
+
+# Dependencies & Runtime Scratch
+node_modules/
+celerybeat-schedule*
+scratch/

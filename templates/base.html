@@ -1,105 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CureConflict — Geopolitical Intelligence & Strategic Modeling Platform{% endblock %}</title>
-    
-    <!-- Google Fonts -->
+    <title>{% block title %}CureConflict — Understanding Our World Through Data{% endblock %}</title>
+
+    <!-- Google Fonts: Fraunces (Editorial Serif) & Inter (Clean Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js for Visualizations -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <!-- Natural Earth Light Theme CSS -->
+    <link rel="stylesheet" href="/static/css/natural-theme.css?v=31">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="dark-theme">
-    <div class="app-layout">
-        <!-- Top Navbar -->
-        <header class="top-nav">
-            <a href="/" class="nav-brand" style="text-decoration:none;">
-                <div class="logo-mark">
-                    <span class="logo-pulse"></span>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-                        <path d="M2 12h20"></path>
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <span class="brand-name">CURE<span class="highlight">CONFLICT</span></span>
-                    <span class="brand-tag">STRATEGIC INTELLIGENCE ENGINE</span>
-                </div>
-            </a>
 
-            <!-- Navigation Links -->
-            <nav class="nav-links-center" style="display:flex; align-items:center; gap:0.5rem;">
-                <a href="/" class="nav-btn btn-ghost">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    3D Earth
-                </a>
-                <a href="/dashboard/" class="nav-btn btn-ghost">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    Strategic Dashboard
-                </a>
-            </nav>
-
-            <div class="nav-telemetry">
-                <div class="telemetry-item">
-                    <span class="telemetry-label">SYSTEM</span>
-                    <span class="telemetry-val text-success"><span class="dot-online"></span> OPERATIONAL</span>
-                </div>
-                <div class="telemetry-divider"></div>
-                <div class="telemetry-item">
-                    <span class="telemetry-label">PIPELINE</span>
-                    <span class="telemetry-val" id="pipeline-status">GDELT 2.0 / NLP</span>
-                </div>
-                <div class="telemetry-divider"></div>
-                <div class="telemetry-item">
-                    <span class="telemetry-label">LATENCY</span>
-                    <span class="telemetry-val font-mono" id="system-latency">24ms</span>
-                </div>
+<body class="natural-theme">
+    <!-- Top Navigation -->
+    <header class="nat-nav">
+        <a href="/" class="nat-brand">
+            <div class="nat-logo-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                    <path d="M2 12h20"></path>
+                </svg>
             </div>
+            <span class="nat-brand-title">CureConflict</span>
+        </a>
 
-            <div class="nav-actions">
-                <a href="/api/" target="_blank" class="nav-btn btn-ghost">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="16 18 22 12 16 6"></polyline>
-                        <polyline points="8 6 2 12 8 18"></polyline>
-                    </svg>
-                    REST API
-                </a>
-                <a href="/admin/" target="_blank" class="nav-btn btn-primary">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    Admin
-                </a>
-            </div>
-        </header>
+        <nav class="nat-nav-links">
+            <a href="/" class="nat-nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+            {% if request.path == '/explore/' or request.path == '/dashboard/' %}
+            <button type="button" class="nat-nav-link nat-nav-btn active" id="nav-tab-globe" data-view="globe">Globe Explorer</button>
+            <button type="button" class="nat-nav-link nat-nav-btn" id="nav-tab-dossier" data-view="dossier">State Dossier</button>
+            {% else %}
+            <a href="/explore/" class="nat-nav-link">Globe Explorer</a>
+            <a href="/explore/?view=dossier" class="nat-nav-link">State Dossier</a>
+            {% endif %}
+            <a href="/api/" target="_blank" class="nat-nav-link">Open API</a>
+        </nav>
 
-        <!-- Main Workspace -->
-        <main class="main-content">
-            {% block content %}{% endblock %}
-        </main>
-    </div>
+        <div>
+            <a href="/explore/" class="nat-btn-primary">Explore the Globe</a>
+        </div>
+    </header>
 
-    <!-- Scripts -->
-    <script src="/static/js/api.js"></script>
+    {% block content %}{% endblock %}
+
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

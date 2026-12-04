@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+
+{% block title %}Globe Explorer — CureConflict{% endblock %}
+
+{% block extra_head %}
+<!-- Globe.gl -->
+<script src="//cdn.jsdelivr.net/npm/globe.gl"></script>
+<!-- Leaflet 2D Historical Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.vectorgrid@latest/dist/Leaflet.VectorGrid.bundled.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- VIEW 1: Globe Explorer (Modern-Day Borders Only, Lightweight & Fast) -->
+<div class="explorer-wrapper" id="view-globe-explorer">
+    <!-- Floating Search & Quick Picks -->
+    <div class="explorer-controls">
+        <div class="search-wrapper">
+            <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b665c" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="country-search-input" autocomplete="off"
+                    placeholder="Search any country (e.g. India, Japan)...">
+            </div>
+            <div class="search-dropdown" id="search-dropdown" role="listbox"></div>
+        </div>
+        <div class="quick-chips">
+            <button class="quick-chip" data-country="India">India</button>
+            <button class="quick-chip" data-country="Pakistan">Pakistan</button>
+            <button class="quick-chip" data-country="Ukraine">Ukraine</button>
+            <button class="quick-chip" data-country="United States of America">United States</button>
+            <button class="quick-chip" data-country="Japan">Japan</button>
+        </div>
+    </div>
+
+    <!-- Main 3D Globe Viewport -->
+    <div id="globe-viewport"></div>
+
+    <!-- Floating Light-Toned Country Hover Tooltip -->
+    <div id="globe-hover-tooltip" class="globe-hover-tooltip" aria-hidden="true"></div>
+
+    <!-- Bottom Hint -->
+    <div class="globe-hint">
+        Click any nation on the globe to open its profile, unrest meter &amp; live news.
+    </div>
+
+    <!-- Sliding Side Panel (Opens on Country Click) -->
+    <aside class="nation-drawer" id="nation-drawer" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="drawer-nation-title">
+                <img id="drawer-flag" class="drawer-flag" alt="Country Flag" style="display:none;"
+                    onerror="this.style.display='none';">
+                <div>
+                    <h2 id="drawer-country-name">Select a Nation</h2>
+                    <span class="drawer-nation-sub" id="drawer-country-sub">Global Overview</span>
+                </div>
+            </div>
+            <button class="drawer-close-btn" id="drawer-close-btn" aria-label="Close panel">&times;</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="profile">Nation Profile</button>
+            <button class="drawer-tab" data-tab="unrest">Unrest Meter</button>
+            <button class="drawer-tab" data-tab="news">Live News</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="drawer-body">
+            <!-- TAB 1: Feature A - Nation Profile & Deep Context (Unified Django Aggregator) -->
+            <div class="tab-pane active" id="tab-profile">
+                <div id="profile-content">
+                    <!-- 1. GEOGRAPHY & BORDERS -->
+                    <div class="context-card">
+                        <div class="context-card-header">Geography &amp; Borders</div>
+                        <div class="stat-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">Time Zone</span>
+                                <span class="stat-value" id="profile-timezone">...</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total States</span>
+                                <span class="stat-value" id="profile-states">...</span>
+                            </div>
+                            <div class="stat-item" style="grid-column: span 2;">
+                                <span class="stat-label">Neighboring Countries</span>
+                                <span class="stat-value" id="profile-neighbors">...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. CULTURE & GOVERNANCE -->
+                    <div class="context-card">
+                        <div class="context-card-header">Culture &amp; Governance</div>
+                        <div class="stat-grid">
+                            <div class="stat-item" style="grid-column: span 2;">
+                                <span class="stat-label">Population</span>
+                                <span class="stat-value" id="profile-population">...</span>
+                            </div>
+                            <div class="stat-item" style="grid-column: span 2;">
+                                <span class="stat-label">Leadership</span>
+                                <span class="stat-value" id="profile-leadership" style="font-size:0.88rem;">...</span>
+                            </div>
+                            <div class="stat-item" style="grid-column: span 2;">
+                                <span class="stat-label">Religions</span>
+                                <span class="stat-value" id="profile-religions" style="font-size:0.88rem;">...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. ECONOMY -->
+                    <div class="context-card">
+                        <div class="context-card-header">Economy</div>
+                        <div class="stat-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">GDP (PPP)</span>
+                                <span class="stat-value" id="profile-gdp-ppp">...</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">GDP (Nominal)</span>
+                                <span class="stat-value" id="profile-gdp-nominal">...</span>
+                            </div>
+                            <div class="stat-item" style="grid-column: span 2;">
+                                <span class="stat-label">Major Contributing Sectors</span>
+                                <span class="stat-value" id="profile-sectors" style="font-size:0.88rem;">...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 90-DAY ECONOMIC THREAT FORECAST (XGBoost Fallout Prediction) -->
+                    <div class="context-card">
+                        <div class="context-card-header">90-Day Economic Threat Forecast</div>
+                        <div class="econ-forecast-row">
+                            <div class="econ-forecast-header">
+                                <span class="econ-forecast-label">Inflation Spike Risk</span>
+                                <span class="econ-forecast-pct" id="econ-inflation-pct">...</span>
+                            </div>
+                            <div class="econ-bar-track">
+                                <div class="econ-bar-fill econ-bar-safe" id="econ-inflation-bar" style="width: 0%;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="econ-forecast-row" style="margin-bottom: 0;">
+                            <div class="econ-forecast-header">
+                                <span class="econ-forecast-label">Food Shortage Risk</span>
+                                <span class="econ-forecast-pct" id="econ-food-pct">...</span>
+                            </div>
+                            <div class="econ-bar-track">
+                                <div class="econ-bar-fill econ-bar-safe" id="econ-food-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Feature B - Conflict & Unrest Meter -->
+            <div class="tab-pane" id="tab-unrest">
+                <div class="meter-card">
+                    <div class="context-card-header" style="justify-content:center;">Unrest Meter (0 – 100)</div>
+                    <div class="gauge-wrapper">
+                        <svg viewBox="0 0 220 125" width="220" height="125">
+                            <!-- Background Track -->
+                            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e5ddd0" stroke-width="18"
+                                stroke-linecap="round" />
+                            <!-- Dynamic Fill Arc -->
+                            <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#8FBC8F"
+                                stroke-width="18" stroke-linecap="round" stroke-dasharray="282.74"
+                                stroke-dashoffset="282.74"
+                                style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;" />
+                        </svg>
+                        <div class="gauge-value" id="unrest-percent" style="font-size: 2.6rem; line-height: 1;">—</div>
+                    </div>
+                    <div class="meter-badge badge-calm" id="unrest-badge">Calculating...</div>
+                    <p id="unrest-summary" style="font-size:0.88rem; color:var(--soil-muted);"></p>
+                </div>
+
+                <div class="context-card">
+                    <div class="context-card-header">Model Signal Breakdown</div>
+                    <div id="unrest-drivers"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Feature C - Live News Feed -->
+            <div class="tab-pane" id="tab-news">
+                <div class="news-toggle-bar">
+                    <button class="news-toggle-btn active" id="btn-news-country">Local News</button>
+                    <button class="news-toggle-btn" id="btn-news-global">Global Headlines</button>
+                </div>
+                <div id="news-feed-container">
+                    <p style="text-align:center; color:var(--soil-muted); padding:2rem;">Select a country to view
+                        news...</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- VIEW 2: State Dossier (Historical Atlas 3-Region Layout) -->
+<section id="view-state-dossier" class="dossier-view dossier-atlas-view" aria-hidden="true">
+    <!-- A. Left Entity Dossier Sidebar (Warm Ivory Atlas Panel, ~26% width) -->
+    <aside class="dossier-left-panel" aria-label="Entity Dossier Sidebar">
+        <div class="dossier-panel-header">
+            <div class="atlas-entity-title-row">
+                <img id="dossier-flag" class="atlas-flag" alt="Territory Emblem" style="display:none;" onerror="this.style.display='none';">
+                <div>
+                    <span class="atlas-kicker" id="dossier-classification">Historical Polity</span>
+                    <h1 class="dossier-title" id="dossier-entity-title">State Dossier</h1>
+                </div>
+            </div>
+            <p class="dossier-subtitle" id="dossier-entity-subtitle">
+                Select any territory on the historical map to inspect its dossier.
+            </p>
+            <div class="atlas-meta-strip">
+                <span class="atlas-mono-pill" id="dossier-meta-year">Year: 1914</span>
+                <span class="atlas-mono-pill" id="dossier-meta-iso">ISO: —</span>
+            </div>
+        </div>
+
+        <div class="dossier-panel-body">
+            <!-- 1. ENTITY OVERVIEW -->
+            <details class="atlas-section" open>
+                <summary class="atlas-section-summary">Entity Overview</summary>
+                <div class="atlas-section-content">
+                    <dl class="atlas-kv-list">
+                        <div class="atlas-kv-row"><dt>Entity Name</dt><dd id="dossier-ov-name">—</dd></div>
+                        <div class="atlas-kv-row"><dt>Classification</dt><dd id="dossier-ov-class">—</dd></div>
+                        <div class="atlas-kv-row"><dt>Parent Polity</dt><dd id="dossier-ov-parent">—</dd></div>
+                        <div class="atlas-kv-row"><dt>Lifespan</dt><dd class="atlas-mono" id="dossier-stat-span">—</dd></div>
+                        <div class="atlas-kv-row"><dt>Selected Year</dt><dd class="atlas-mono" id="dossier-ov-year">—</dd></div>
+                    </dl>
+                    <p class="atlas-description" id="dossier-ov-desc">
+                        Historical description will appear when an entity is selected.
+                    </p>
+                </div>
+            </details>
+
+            <!-- 2. MAPS & TERRITORY -->
+            <details class="atlas-section" open>
+                <summary class="atlas-section-summary">Maps &amp; Territory</summary>
+                <div class="atlas-section-content">
+                    <div class="dossier-stats-grid">
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Territory Area</span>
+                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-area">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Max Extent</span>
+                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-max-area">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Snapshots</span>
+                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-snapshots">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Centroid</span>
+                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-centroid">—</span>
+                        </div>
+                    </div>
+                    <h4 class="atlas-subhead">Territorial Area Over Time (km&sup2;)</h4>
+                    <div class="dossier-chart-wrap" id="dossier-area-chart">
+                        <span class="atlas-muted-note">No snapshot series loaded.</span>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 2.5 TERRITORIAL CHANGE ANALYSIS -->
+            <details class="atlas-section" id="dossier-change-section" open>
+                <summary class="atlas-section-summary">Territorial Change Analysis</summary>
+                <div class="atlas-section-content">
+                    <div class="tc-entity-row">
+                        <span class="dossier-stat-label" style="margin:0;">Entity</span>
+                        <strong id="tc-entity-name" class="tc-entity-name">—</strong>
+                    </div>
+
+                    <div class="tc-year-grid">
+                        <div class="tc-year-col">
+                            <label for="tc-start-year" class="dossier-stat-label">Start Year</label>
+                            <div class="tc-year-inputs">
+                                <input type="number" id="tc-start-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="Start">
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-start-btn" title="Jump main timeline to Start Year">Go</button>
+                            </div>
+                            <select id="tc-start-preset" class="tc-preset-select" aria-label="Start snapshot preset"></select>
+                        </div>
+                        <div class="tc-year-col">
+                            <label for="tc-end-year" class="dossier-stat-label">End Year</label>
+                            <div class="tc-year-inputs">
+                                <input type="number" id="tc-end-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="End">
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-end-btn" title="Jump main timeline to End Year">Go</button>
+                            </div>
+                            <select id="tc-end-preset" class="tc-preset-select" aria-label="End snapshot preset"></select>
+                        </div>
+                    </div>
+
+                    <div class="tc-actions-row">
+                        <button type="button" class="atlas-tl-btn tc-primary-btn" id="tc-compare-btn">Compare</button>
+                        <button type="button" class="atlas-tl-btn" id="tc-reset-btn">Reset</button>
+                    </div>
+
+                    <div id="tc-status" class="atlas-muted-note tc-status-box">
+                        Select an entity and two years to compare historical boundaries.
+                    </div>
+
+                    <div class="tc-toggles" id="tc-layer-toggles">
+                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-gained" checked> <span class="tc-swatch tc-swatch-gained"></span> Gained</label>
+                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-lost" checked> <span class="tc-swatch tc-swatch-lost"></span> Lost</label>
+                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-retained" checked> <span class="tc-swatch tc-swatch-retained"></span> Retained</label>
+                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-start"> <span class="tc-swatch tc-swatch-start"></span> Start Border</label>
+                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-end"> <span class="tc-swatch tc-swatch-end"></span> End Border</label>
+                    </div>
+
+                    <div class="dossier-stats-grid tc-metrics-grid" id="tc-metrics-grid">
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Start Area</span>
+                            <span class="dossier-stat-val atlas-mono" id="tc-val-start">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">End Area</span>
+                            <span class="dossier-stat-val atlas-mono" id="tc-val-end">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Gained Territory</span>
+                            <span class="dossier-stat-val atlas-mono tc-pos" id="tc-val-gained">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Lost Territory</span>
+                            <span class="dossier-stat-val atlas-mono tc-neg" id="tc-val-lost">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Retained Territory</span>
+                            <span class="dossier-stat-val atlas-mono" id="tc-val-retained">—</span>
+                        </div>
+                        <div class="dossier-stat-box">
+                            <span class="dossier-stat-label">Net Change</span>
+                            <span class="dossier-stat-val atlas-mono" id="tc-val-net">—</span>
+                        </div>
+                    </div>
+
+                    <div class="tc-intel-card" id="tc-intelligence-box" hidden>
+                        <div class="tc-intel-head">
+                            <span class="dossier-stat-label" style="margin:0;">Territorial Intelligence</span>
+                            <span class="tc-regime-tag" id="tc-regime-tag">—</span>
+                        </div>
+                        <p class="tc-intel-summary" id="tc-intel-summary"></p>
+                    </div>
+
+                    <div class="tc-intel-card" id="tc-validation-box" hidden>
+                        <div class="tc-intel-head">
+                            <span class="dossier-stat-label" style="margin:0;">Data Validation</span>
+                            <span class="tc-reliability-badge" id="tc-reliability-badge">—</span>
+                        </div>
+                        <div class="tc-meta-line" id="tc-identity-meta"></div>
+                        <dl class="atlas-kv-list tc-audit-kv" id="tc-audit-kv"></dl>
+                        <ul class="tc-warning-list" id="tc-warning-list"></ul>
+                    </div>
+
+                    <div class="tc-intel-card" id="tc-events-box" hidden>
+                        <div class="tc-intel-head">
+                            <span class="dossier-stat-label" style="margin:0;">Correlated Events &amp; Lineage</span>
+                        </div>
+                        <div id="tc-events-list" class="tc-events-list"></div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 3. CHANGES & EVENTS -->
+            <details class="atlas-section">
+                <summary class="atlas-section-summary">Changes &amp; Events</summary>
+                <div class="atlas-section-content" id="dossier-changes-list">
+                    <span class="atlas-muted-note">No territorial transition records loaded.</span>
+                </div>
+            </details>
+
+            <!-- 4. HISTORICAL LINEAGE -->
+            <details class="atlas-section">
+                <summary class="atlas-section-summary">Historical Lineage</summary>
+                <div class="atlas-section-content">
+                    <div class="dossier-lineage-list" id="dossier-lineage-list">
+                        <span class="atlas-muted-note">No Neo4j lineage edges recorded for this entity.</span>
+                    </div>
+                </div>
+            </details>
+
+            <!-- 5. GEOPOLITICAL INTELLIGENCE -->
+            <details class="atlas-section" open>
+                <summary class="atlas-section-summary">Geopolitical Intelligence</summary>
+                <div class="atlas-section-content">
+                    <div class="dossier-stat-box" style="margin-bottom: 0.7rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                            <span class="dossier-stat-label" style="margin:0;">Unrest Score (0 &ndash; 100)</span>
+                            <span class="dossier-stat-val atlas-mono" id="dossier-unrest-score">—</span>
+                        </div>
+                        <div class="econ-bar-track">
+                            <div class="econ-bar-fill econ-bar-safe" id="dossier-unrest-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <dl class="atlas-kv-list" id="dossier-geo-indicators">
+                        <div class="atlas-kv-row"><dt>Signal Source</dt><dd class="atlas-mono" id="dossier-ind-source">—</dd></div>
+                        <div class="atlas-kv-row"><dt>Structural Friction</dt><dd class="atlas-mono" id="dossier-ind-friction">—</dd></div>
+                    </dl>
+                </div>
+            </details>
+
+            <!-- 6. EXTERNAL SOURCES -->
+            <details class="atlas-section">
+                <summary class="atlas-section-summary">External Sources</summary>
+                <div class="atlas-section-content">
+                    <div id="dossier-wiki-content" class="dossier-wiki-content">
+                        <span class="atlas-muted-note">Select an entity to load Wikipedia &amp; dataset references.</span>
+                    </div>
+                    <div class="atlas-source-footer" id="dossier-dataset-sources">
+                        Dataset: <code>historical-basemaps</code> (PostGIS)
+                    </div>
+                </div>
+            </details>
+        </div>
+    </aside>
+
+    <!-- B. Central Historical Map -->
+    <main class="atlas-map-stage">
+        <div id="dossier-leaflet-map" class="dossier-leaflet-map"></div>
+
+        <!-- Informative Atlas Status / Missing Data Notice -->
+        <div class="atlas-status-pill" id="atlas-status-pill" role="status">
+            Ready
+        </div>
+
+        <!-- Territorial Change Map Legend -->
+        <div class="tc-map-legend" id="tc-map-legend" hidden>
+            <div class="tc-legend-title" id="tc-legend-title">Territorial Change</div>
+            <div class="tc-legend-items">
+                <span><i class="tc-swatch tc-swatch-gained"></i> Gained</span>
+                <span><i class="tc-swatch tc-swatch-lost"></i> Lost</span>
+                <span><i class="tc-swatch tc-swatch-retained"></i> Retained</span>
+                <span><i class="tc-swatch tc-swatch-start"></i> Start</span>
+                <span><i class="tc-swatch tc-swatch-end"></i> End</span>
+            </div>
+        </div>
+
+        <!-- C. Bottom Historical Timeline -->
+        <div class="dossier-bottom-timeline" aria-label="Historical Timeline Controls">
+            <div class="atlas-timeline-controls">
+                <div class="atlas-playback-group">
+                    <button type="button" class="atlas-tl-btn" id="dossier-prev-year-btn" title="Previous Snapshot">&lsaquo;</button>
+                    <button type="button" class="atlas-tl-btn atlas-play-btn" id="dossier-play-btn" title="Play / Pause Progression">&#9654;</button>
+                    <button type="button" class="atlas-tl-btn" id="dossier-next-year-btn" title="Next Snapshot">&rsaquo;</button>
+                </div>
+
+                <div class="atlas-slider-wrap">
+                    <div class="dossier-slider-top">
+                        <span class="atlas-mono" id="dossier-min-year-label" style="font-size:0.74rem; color:var(--soil-muted);">8000 BC</span>
+                        <span class="dossier-year-badge" id="dossier-year-display">1914</span>
+                        <span class="atlas-mono" id="dossier-max-year-label" style="font-size:0.74rem; color:var(--soil-muted);">2012</span>
+                    </div>
+                    <input type="range" id="dossier-year-slider" class="dossier-range-input" min="-8000" max="2012" value="1914">
+                </div>
+
+                <form class="atlas-jump-form" id="dossier-jump-form">
+                    <input type="number" id="dossier-jump-input" class="atlas-jump-input" placeholder="Year" min="-8000" max="2026" step="1" aria-label="Jump to year">
+                    <button type="submit" class="atlas-tl-btn">Go</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/external-apis.js?v=24"></script>
+<script type="module" src="/static/js/explore.js?v=49"></script>
+{% endblock %}

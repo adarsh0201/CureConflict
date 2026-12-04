@@ -49,6 +49,10 @@ class RawEventSerializer(serializers.ModelSerializer):
 
 
 class ProcessedEventSerializer(serializers.ModelSerializer):
+    title = serializers.CharField(source="raw_event.title", read_only=True)
+    source_name = serializers.CharField(source="raw_event.source.name", read_only=True)
+    url = serializers.CharField(source="raw_event.url", read_only=True)
+    timestamp = serializers.DateTimeField(source="raw_event.published_at", read_only=True)
     raw_event_title = serializers.CharField(source="raw_event.title", read_only=True)
     raw_event_url = serializers.CharField(source="raw_event.url", read_only=True)
     primary_territory_code = serializers.CharField(source="primary_territory.iso3", read_only=True)
@@ -58,6 +62,10 @@ class ProcessedEventSerializer(serializers.ModelSerializer):
         model = ProcessedEvent
         fields = [
             "id",
+            "title",
+            "source_name",
+            "url",
+            "timestamp",
             "raw_event",
             "raw_event_title",
             "raw_event_url",

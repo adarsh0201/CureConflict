@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentPairId: 2,
         currentCategory: "ALL",
         pairsData: {},
+        liveEvents: null,
         shapChart: null,
         trendChart: null,
     };
@@ -402,7 +403,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Filter events by territory pair and category
         const pairTerritories = state.currentPairCode.split("-");
-        let filtered = mockEventsDatabase.filter(ev => {
+        const sourceEvents = state.liveEvents && state.liveEvents.length > 0 ? state.liveEvents : mockEventsDatabase;
+        let filtered = sourceEvents.filter(ev => {
             const matchesPair = pairTerritories.includes(ev.primary_territory_code) || pairTerritories.includes(ev.secondary_territory_code);
             const matchesCat = state.currentCategory === "ALL" || ev.category === state.currentCategory;
             return matchesPair && matchesCat;
@@ -410,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filtered.length === 0) {
             // Fallback to all matching category
-            filtered = mockEventsDatabase.filter(ev => state.currentCategory === "ALL" || ev.category === state.currentCategory);
+            filtered = sourceEvents.filter(ev => state.currentCategory === "ALL" || ev.category === state.currentCategory);
         }
 
         feedContainer.innerHTML = filtered.map(ev => `
@@ -468,19 +470,86 @@ document.addEventListener("DOMContentLoaded", () => {
         executeQuery();
     }
 
-    // Connect to Django Backend and sync live numbers
+    // Connect to Django Backend and sync live numbers from PostgreSQL
     async function fetchLiveApiData() {
         try {
-            const [terrRes, pairsRes, sourcesRes] = await Promise.all([
+            const [terrRes, eventsRes, matricesRes, risksRes] = await Promise.all([
                 window.CureConflictAPI.getTerritories(),
-                window.CureConflictAPI.getPairs(),
-                window.CureConflictAPI.getSources()
+                window.CureConflictAPI.getEvents(),
+                window.CureConflictAPI.getPayoffMatrices(),
+                window.CureConflictAPI.getRiskScores(),
             ]);
 
             if (terrRes.data && terrRes.data.count !== undefined) {
                 const latencyEl = document.getElementById("system-latency");
                 if (latencyEl) latencyEl.textContent = `${terrRes.duration}ms`;
             }
+
+            // 1. Hydrate Live Events from PostgreSQL
+            if (eventsRes.data && eventsRes.data.results && eventsRes.data.results.length > 0) {
+                state.liveEvents = eventsRes.data.results.map(ev => ({
+                    id: ev.id,
+                    title: ev.raw_event_title || `Event #${ev.id}`,
+                    category: ev.category || "OTHER",
+                    cameo_code: ev.cameo_code || "N/A",
+                    goldstein_score: ev.goldstein_score !== null ? ev.goldstein_score : (ev.sentiment_score ? +(ev.sentiment_score * 5).toFixed(1) : 0.0),
+                    sentiment_score: ev.sentiment_score || 0.0,
+                    primary_territory_code: ev.primary_territory_code || "N/A",
+                    secondary_territory_code: ev.secondary_territory_code || "N/A",
+                    entities_detected: (ev.entities_detected || []).slice(0, 4).map(e => typeof e === "string" ? e : e.text),
+                    processed_at: ev.processed_at ? new Date(ev.processed_at).toLocaleString() : "Recent",
+                }));
+            }
+
+            // 2. Hydrate Live Game Theory Payoff Matrices
+            if (matricesRes.data && matricesRes.data.results) {
+                matricesRes.data.results.forEach(mat => {
+                    const pairKey = mat.pair_label ? mat.pair_label.replace(" <-> ", "-") : null;
+                    if (pairKey && strategicKnowledgeBase[pairKey]) {
+                        const kb = strategicKnowledgeBase[pairKey];
+                        if (mat.matrix_a && mat.matrix_b) {
+                            kb.matrix.scores = [
+                                [
+                                    { a: mat.matrix_a[0][0], b: mat.matrix_b[0][0], desc: "Mutual De-escalation" },
+                                    { a: mat.matrix_a[0][1], b: mat.matrix_b[0][1], desc: "Sucker's Payoff / Advantage" }
+                                ],
+                                [
+                                    { a: mat.matrix_a[1][0], b: mat.matrix_b[1][0], desc: "Advantage / Sucker's Payoff" },
+                                    { a: mat.matrix_a[1][1], b: mat.matrix_b[1][1], desc: "Mutual Deterrence / Standoff", isEq: true }
+                                ]
+                            ];
+                        }
+                        if (mat.equilibria && mat.equilibria.length > 0) {
+                            const eq = mat.equilibria[0];
+                            kb.nashType = eq.equilibrium_type === "PURE" ? "Pure Strategy" : "Mixed Strategy";
+                            kb.explanation = eq.interpretation;
+                        }
+                    }
+                });
+            }
+
+            // 3. Hydrate Live ML Risk Scores & SHAP Waterfall
+            if (risksRes.data && risksRes.data.results) {
+                risksRes.data.results.forEach(risk => {
+                    const pairKey = risk.pair_label ? risk.pair_label.replace(" <-> ", "-") : null;
+                    if (pairKey && strategicKnowledgeBase[pairKey]) {
+                        const kb = strategicKnowledgeBase[pairKey];
+                        kb.riskProb = +(risk.risk_probability * 100).toFixed(1);
+                        if (risk.confidence_lower !== null && risk.confidence_upper !== null) {
+                            kb.confidenceInterval = `[${(risk.confidence_lower * 100).toFixed(1)}% – ${(risk.confidence_upper * 100).toFixed(1)}%]`;
+                        }
+                        if (risk.shap_breakdown && Object.keys(risk.shap_breakdown).length > 0) {
+                            kb.shap = {
+                                features: Object.keys(risk.shap_breakdown),
+                                values: Object.values(risk.shap_breakdown)
+                            };
+                        }
+                    }
+                });
+            }
+
+            // Re-render dashboard with live PostgreSQL data
+            renderDashboard(state.currentPairCode);
         } catch (err) {
             console.warn("Backend sync notice:", err);
         }

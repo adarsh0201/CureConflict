@@ -1,0 +1,113 @@
+services:
+  db:
+    image: postgis/postgis:15-3.4-alpine
+    container_name: cureconflict_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cureconflict_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-Aadarsh@020605}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgis-init.sql:/docker-entrypoint-initdb.d/01_init_postgis.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cureconflict_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cureconflict_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    container_name: cureconflict_web
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-prod-change-me}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+      FORCE_DB: postgres
+      USE_POSTGIS: "True"
+      NEO4J_URI: bolt://host.docker.internal:7687
+      DB_NAME: cureconflict_db
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-Aadarsh@020605}
+      DB_HOST: db
+      DB_PORT: 5432
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_worker:
+    build: .
+    container_name: cureconflict_celery_worker
+    restart: unless-stopped
+    command: celery -A config worker --loglevel=info --concurrency=2
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-prod-change-me}
+      FORCE_DB: postgres
+      USE_POSTGIS: "True"
+      NEO4J_URI: bolt://host.docker.internal:7687
+      DB_NAME: cureconflict_db
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-Aadarsh@020605}
+      DB_HOST: db
+      DB_PORT: 5432
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+  celery_beat:
+    build: .
+    container_name: cureconflict_celery_beat
+    restart: unless-stopped
+    command: celery -A config beat --loglevel=info
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-prod-change-me}
+      FORCE_DB: postgres
+      USE_POSTGIS: "True"
+      NEO4J_URI: bolt://host.docker.internal:7687
+      DB_NAME: cureconflict_db
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-Aadarsh@020605}
+      DB_HOST: db
+      DB_PORT: 5432
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+volumes:
+  postgres_data:

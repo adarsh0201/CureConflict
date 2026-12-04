@@ -1,6 +1,9 @@
+from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
 
+if getattr(settings, "USE_POSTGIS", False):
+    from .gis_models import HistoricalBoundary  # noqa: F401
 
 class Territory(models.Model):
     """
