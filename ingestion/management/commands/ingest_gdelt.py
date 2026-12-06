@@ -67,11 +67,24 @@ class Command(BaseCommand):
 
         if not event_urls:
             self.stdout.write(self.style.WARNING("No GDELT export archives located."))
+            self.last_run_stats = {
+                "fetched": 0,
+                "created": 0,
+                "duplicates": 0,
+                "processed": 0,
+                "failures": 1,
+                "error_details": "Could not fetch GDELT export archive list.",
+                "latest_published_at": None,
+            }
             return
 
+        total_fetched = 0
         total_created = 0
         total_skipped = 0
         total_processed = 0
+        total_failures = 0
+        latest_pub = None
+        errors = []
 
         for archive_url in event_urls:
             if total_created >= max_events:
@@ -171,7 +184,19 @@ class Command(BaseCommand):
                                     total_processed += 1
 
             except Exception as e:
+                total_failures += 1
+                errors.append(str(e))
                 self.stdout.write(self.style.ERROR(f"Batch processing error: {e}"))
+
+        self.last_run_stats = {
+            "fetched": total_fetched or (total_created + total_skipped),
+            "created": total_created,
+            "duplicates": total_skipped,
+            "processed": total_processed,
+            "failures": total_failures,
+            "error_details": "; ".join(errors)[:1000],
+            "latest_published_at": latest_pub,
+        }
 
         self.stdout.write(
             self.style.SUCCESS(

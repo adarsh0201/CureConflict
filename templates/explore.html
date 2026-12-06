@@ -203,6 +203,26 @@
     <!-- A. Left Entity Dossier Sidebar (Warm Ivory Atlas Panel, ~26% width) -->
     <aside class="dossier-left-panel" aria-label="Entity Dossier Sidebar">
         <div class="dossier-panel-header">
+            <div class="dossier-search-wrap" id="dossier-search-wrap">
+                <label for="dossier-entity-search" class="dossier-sr-only">Search historical or modern state</label>
+                <div class="dossier-search-input-row">
+                    <input
+                        type="text"
+                        id="dossier-entity-search"
+                        class="dossier-search-input"
+                        placeholder="Search states, empires, aliases..."
+                        autocomplete="off"
+                        role="combobox"
+                        aria-label="Search historical or modern state"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="dossier-search-results"
+                    >
+                    <span id="dossier-search-spinner" class="dossier-search-spinner" hidden aria-live="polite">Searching</span>
+                    <button type="button" id="dossier-search-clear" class="dossier-search-clear" hidden aria-label="Clear entity search" title="Clear search">&times;</button>
+                </div>
+                <div id="dossier-search-results" class="dossier-search-results" role="listbox" aria-label="Matching entities" hidden></div>
+            </div>
             <div class="atlas-entity-title-row">
                 <img id="dossier-flag" class="atlas-flag" alt="Territory Emblem" style="display:none;" onerror="this.style.display='none';">
                 <div>
@@ -216,205 +236,456 @@
             <div class="atlas-meta-strip">
                 <span class="atlas-mono-pill" id="dossier-meta-year">Year: 1914</span>
                 <span class="atlas-mono-pill" id="dossier-meta-iso">ISO: —</span>
+                <span class="atlas-mono-pill atlas-pill-geom" id="dossier-meta-geom">Geometry: —</span>
+                <span class="atlas-mono-pill atlas-pill-rel" id="dossier-meta-reliability">Reliability: —</span>
             </div>
         </div>
 
+        <!-- 5-Group Historical Intelligence Navigation -->
+        <nav class="dossier-group-nav" id="dossier-group-tabs" role="tablist" aria-label="Dossier Sections">
+            <button type="button" class="dossier-group-tab active" id="dossier-tab-overview" role="tab" aria-selected="true" aria-controls="dossier-group-overview" data-dossier-group="overview" tabindex="0">
+                <svg class="dossier-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-9zm2.5 1.5v1.2h7V5h-7zm0 2.6v1.2h7V7.6h-7zm0 2.6v1.2h4.5v-1.2H4.5z"/></svg>
+                <span>Overview</span>
+            </button>
+            <button type="button" class="dossier-group-tab" id="dossier-tab-territory" role="tab" aria-selected="false" aria-controls="dossier-group-territory" data-dossier-group="territory" tabindex="-1">
+                <svg class="dossier-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3.2 5.6 1.8l4.8 1.6 4.1-1.4v10.8l-4.1 1.4-4.8-1.6-4.1 1.4V3.2zm4.6-.1v9l3.8 1.3v-9L6.1 3.1z"/></svg>
+                <span>Territory</span>
+            </button>
+            <button type="button" class="dossier-group-tab" id="dossier-tab-history" role="tab" aria-selected="false" aria-controls="dossier-group-history" data-dossier-group="history" tabindex="-1">
+                <svg class="dossier-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2a6 6 0 1 1-5.65 8h1.5a4.6 4.6 0 1 0 .6-4.9L6 6.5H2V2.5l1.45 1.45A6 6 0 0 1 8 2zm-.6 3h1.2v3.2l2.3 1.3-.6 1-2.9-1.7V5z"/></svg>
+                <span>History</span>
+            </button>
+            <button type="button" class="dossier-group-tab" id="dossier-tab-intelligence" role="tab" aria-selected="false" aria-controls="dossier-group-intelligence" data-dossier-group="intelligence" tabindex="-1">
+                <svg class="dossier-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 13h11v1.2h-11V13zm1-2.2V6.8h2v4h-2zm3.5 0V3.2h2v7.6H7zm3.5 0V5.2h2v5.6h-2z"/></svg>
+                <span>Analysis</span>
+            </button>
+            <button type="button" class="dossier-group-tab" id="dossier-tab-quality" role="tab" aria-selected="false" aria-controls="dossier-group-quality" data-dossier-group="quality" tabindex="-1">
+                <svg class="dossier-tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5 13.5 3.6v4.1c0 3.3-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.5-5.5-6.8V3.6L8 1.5zm-.8 8.3 3.4-3.4-.9-.9-2.5 2.5-1.1-1.1-.9.9 2 2z"/></svg>
+                <span>Quality</span>
+            </button>
+        </nav>
+
         <div class="dossier-panel-body">
-            <!-- 1. ENTITY OVERVIEW -->
-            <details class="atlas-section" open>
-                <summary class="atlas-section-summary">Entity Overview</summary>
-                <div class="atlas-section-content">
-                    <dl class="atlas-kv-list">
-                        <div class="atlas-kv-row"><dt>Entity Name</dt><dd id="dossier-ov-name">—</dd></div>
-                        <div class="atlas-kv-row"><dt>Classification</dt><dd id="dossier-ov-class">—</dd></div>
-                        <div class="atlas-kv-row"><dt>Parent Polity</dt><dd id="dossier-ov-parent">—</dd></div>
-                        <div class="atlas-kv-row"><dt>Lifespan</dt><dd class="atlas-mono" id="dossier-stat-span">—</dd></div>
-                        <div class="atlas-kv-row"><dt>Selected Year</dt><dd class="atlas-mono" id="dossier-ov-year">—</dd></div>
-                    </dl>
-                    <p class="atlas-description" id="dossier-ov-desc">
-                        Historical description will appear when an entity is selected.
+            <!-- GROUP A: ENTITY OVERVIEW -->
+            <div id="dossier-group-overview" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-overview">
+                <details class="atlas-section" open>
+                    <summary class="atlas-section-summary">Entity Overview</summary>
+                    <div class="atlas-section-content">
+                        <dl class="atlas-kv-list">
+                            <div class="atlas-kv-row"><dt>Entity Name</dt><dd id="dossier-ov-name">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Classification</dt><dd id="dossier-ov-class">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Parent Polity</dt><dd id="dossier-ov-parent">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Lifespan</dt><dd class="atlas-mono" id="dossier-stat-span">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Selected Year</dt><dd class="atlas-mono" id="dossier-ov-year">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Geometry</dt><dd class="atlas-mono" id="dossier-ov-geom">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Snapshot Status</dt><dd class="atlas-mono" id="dossier-ov-snap">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Data Reliability</dt><dd class="atlas-mono" id="dossier-ov-rel-summary">—</dd></div>
+                        </dl>
+                        <p class="atlas-description" id="dossier-ov-desc">
+                            Historical description will appear when an entity is selected.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- GROUP B: TERRITORY & MAPS -->
+            <div id="dossier-group-territory" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-territory" hidden>
+                <details class="atlas-section" open>
+                    <summary class="atlas-section-summary">Maps &amp; Territory</summary>
+                    <div class="atlas-section-content">
+                        <div class="dossier-stats-grid">
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Territory Area</span>
+                                <span class="dossier-stat-val atlas-mono" id="dossier-stat-area">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Max Extent</span>
+                                <span class="dossier-stat-val atlas-mono" id="dossier-stat-max-area">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Snapshots</span>
+                                <span class="dossier-stat-val atlas-mono" id="dossier-stat-snapshots">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Centroid</span>
+                                <span class="dossier-stat-val atlas-mono" id="dossier-stat-centroid">—</span>
+                            </div>
+                        </div>
+                        <h4 class="atlas-subhead">Territorial Area Over Time (km&sup2;)</h4>
+                        <div class="dossier-chart-wrap" id="dossier-area-chart">
+                            <span class="atlas-muted-note">No snapshot series loaded.</span>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="atlas-section" id="dossier-change-section" open>
+                    <summary class="atlas-section-summary">Territorial Change Analysis</summary>
+                    <div class="atlas-section-content">
+                        <div class="tc-entity-row">
+                            <span class="dossier-stat-label" style="margin:0;">Entity</span>
+                            <strong id="tc-entity-name" class="tc-entity-name">—</strong>
+                        </div>
+
+                        <div class="tc-year-grid">
+                            <div class="tc-year-col">
+                                <label for="tc-start-year" class="dossier-stat-label">Start Year</label>
+                                <div class="tc-year-inputs">
+                                    <input type="number" id="tc-start-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="Start">
+                                    <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-start-btn" title="Jump main timeline to Start Year">Go</button>
+                                </div>
+                                <select id="tc-start-preset" class="tc-preset-select" aria-label="Start snapshot preset"></select>
+                            </div>
+                            <div class="tc-year-col">
+                                <label for="tc-end-year" class="dossier-stat-label">End Year</label>
+                                <div class="tc-year-inputs">
+                                    <input type="number" id="tc-end-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="End">
+                                    <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-end-btn" title="Jump main timeline to End Year">Go</button>
+                                </div>
+                                <select id="tc-end-preset" class="tc-preset-select" aria-label="End snapshot preset"></select>
+                            </div>
+                        </div>
+
+                        <div class="tc-actions-row">
+                            <button type="button" class="atlas-tl-btn tc-primary-btn" id="tc-compare-btn">Compare</button>
+                            <button type="button" class="atlas-tl-btn" id="tc-reset-btn">Reset</button>
+                        </div>
+
+                        <div id="tc-status" class="atlas-muted-note tc-status-box">
+                            Select an entity and two years to compare historical boundaries.
+                        </div>
+
+                        <div class="tc-toggles" id="tc-layer-toggles">
+                            <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-gained" checked> <span class="tc-swatch tc-swatch-gained"></span> Gained</label>
+                            <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-lost" checked> <span class="tc-swatch tc-swatch-lost"></span> Lost</label>
+                            <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-retained" checked> <span class="tc-swatch tc-swatch-retained"></span> Retained</label>
+                            <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-start"> <span class="tc-swatch tc-swatch-start"></span> Start Border</label>
+                            <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-end"> <span class="tc-swatch tc-swatch-end"></span> End Border</label>
+                        </div>
+
+                        <div class="dossier-stats-grid tc-metrics-grid" id="tc-metrics-grid">
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Start Area</span>
+                                <span class="dossier-stat-val atlas-mono" id="tc-val-start">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">End Area</span>
+                                <span class="dossier-stat-val atlas-mono" id="tc-val-end">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Gained Territory</span>
+                                <span class="dossier-stat-val atlas-mono tc-pos" id="tc-val-gained">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Lost Territory</span>
+                                <span class="dossier-stat-val atlas-mono tc-neg" id="tc-val-lost">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Retained Territory</span>
+                                <span class="dossier-stat-val atlas-mono" id="tc-val-retained">—</span>
+                            </div>
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Net Change</span>
+                                <span class="dossier-stat-val atlas-mono" id="tc-val-net">—</span>
+                            </div>
+                        </div>
+
+                        <div class="tc-intel-card" id="tc-intelligence-box" hidden>
+                            <div class="tc-intel-head">
+                                <span class="dossier-stat-label" style="margin:0;">Territorial Intelligence</span>
+                                <span class="tc-regime-tag" id="tc-regime-tag">—</span>
+                            </div>
+                            <p class="tc-intel-summary" id="tc-intel-summary"></p>
+                        </div>
+
+                        <div class="tc-intel-card" id="tc-validation-box" hidden>
+                            <div class="tc-intel-head">
+                                <span class="dossier-stat-label" style="margin:0;">Data Validation</span>
+                                <span class="tc-reliability-badge" id="tc-reliability-badge">—</span>
+                            </div>
+                            <div class="tc-meta-line" id="tc-identity-meta"></div>
+                            <dl class="atlas-kv-list tc-audit-kv" id="tc-audit-kv"></dl>
+                            <ul class="tc-warning-list" id="tc-warning-list"></ul>
+                        </div>
+
+                        <div class="tc-intel-card" id="tc-events-box" hidden>
+                            <div class="tc-intel-head">
+                                <span class="dossier-stat-label" style="margin:0;">Correlated Events &amp; Lineage</span>
+                            </div>
+                            <div id="tc-events-list" class="tc-events-list"></div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="atlas-section">
+                    <summary class="atlas-section-summary">Territorial Transitions</summary>
+                    <div class="atlas-section-content" id="dossier-changes-list">
+                        <span class="atlas-muted-note">No territorial transition records loaded.</span>
+                    </div>
+                </details>
+            </div>
+
+            <!-- GROUP C: HISTORICAL RECORD -->
+            <div id="dossier-group-history" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-history" hidden>
+                <details class="atlas-section" open>
+                    <summary class="atlas-section-summary">Historical Lineage</summary>
+                    <div class="atlas-section-content">
+                        <div class="dossier-lineage-list" id="dossier-lineage-list">
+                            <span class="atlas-muted-note">No Neo4j lineage edges recorded for this entity.</span>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="atlas-section" id="dossier-events-section" open>
+                    <summary class="atlas-section-summary">Historical Events</summary>
+                    <div class="atlas-section-content">
+                        <div class="tc-year-inputs" style="margin-bottom:0.35rem;">
+                            <input type="text" id="dossier-ev-search" class="atlas-jump-input" style="flex:1;" placeholder="Search events...">
+                            <select id="dossier-ev-category" class="tc-preset-select" style="width:auto;" aria-label="Filter event category">
+                                <option value="">All Categories</option>
+                                <option value="BATTLE">Battle</option>
+                                <option value="WAR">War</option>
+                                <option value="TREATY">Treaty</option>
+                                <option value="REVOLUTION">Revolution</option>
+                                <option value="ANNEXATION">Annexation</option>
+                                <option value="INDEPENDENCE">Independence</option>
+                                <option value="POLITICAL_TRANSITION">Political Transition</option>
+                                <option value="ECONOMIC_CRISIS">Economic Crisis</option>
+                                <option value="DIPLOMATIC">Diplomatic</option>
+                            </select>
+                        </div>
+                        <div class="tc-year-inputs" style="margin-bottom:0.45rem;">
+                            <input type="number" id="dossier-ev-year-min" class="atlas-jump-input" style="width:82px;" placeholder="From yr">
+                            <input type="number" id="dossier-ev-year-max" class="atlas-jump-input" style="width:82px;" placeholder="To yr">
+                            <button type="button" class="atlas-tl-btn tc-jump-btn" id="dossier-ev-clear-btn">Clear</button>
+                        </div>
+                        <div id="dossier-events-list" class="tc-events-list">
+                            <span class="atlas-muted-note">Select an entity to load documented historical events.</span>
+                        </div>
+                        <div id="dossier-event-detail" class="tc-intel-card" hidden></div>
+                    </div>
+                </details>
+
+                <details class="atlas-section">
+                    <summary class="atlas-section-summary">External Historical Sources</summary>
+                    <div class="atlas-section-content">
+                        <div id="dossier-wiki-content" class="dossier-wiki-content">
+                            <span class="atlas-muted-note">Select an entity to load Wikipedia &amp; dataset references.</span>
+                        </div>
+                        <div class="atlas-source-footer" id="dossier-dataset-sources">
+                            Dataset: <code>historical-basemaps</code> (PostGIS)
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- GROUP D: INTELLIGENCE & ANALYSIS -->
+            <div id="dossier-group-intelligence" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-intelligence" hidden>
+                <details class="atlas-section" id="dossier-intelligence-section">
+                    <summary class="atlas-section-summary">Historical Intelligence</summary>
+                    <div class="atlas-section-content">
+                        <div class="hi-tab-row" role="tablist" style="display:flex; gap:0.25rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+                            <button type="button" class="atlas-tl-btn tc-jump-btn hi-tab-btn active" data-hi-tab="findings">Findings</button>
+                            <button type="button" class="atlas-tl-btn tc-jump-btn hi-tab-btn" data-hi-tab="patterns">Event Patterns</button>
+                            <button type="button" class="atlas-tl-btn tc-jump-btn hi-tab-btn" data-hi-tab="compare">Compare</button>
+                            <button type="button" class="atlas-tl-btn tc-jump-btn hi-tab-btn" data-hi-tab="evidence">Evidence</button>
+                        </div>
+
+                        <div id="hi-panel-findings" class="hi-tab-panel">
+                            <div id="hi-sample-warning" class="rel-notice-box rel-notice-approx" style="margin-bottom:0.45rem;"></div>
+                            <div id="hi-findings-list" class="tc-events-list">
+                                <span class="atlas-muted-note">Select an entity to generate traceable analytical findings.</span>
+                            </div>
+                        </div>
+
+                        <div id="hi-panel-patterns" class="hi-tab-panel" hidden>
+                            <div class="tc-year-inputs" style="margin-bottom:0.4rem;">
+                                <select id="hi-pattern-groupby" class="tc-preset-select" style="width:auto;" aria-label="Group event patterns">
+                                    <option value="era">Group by Era</option>
+                                    <option value="century">Group by Century</option>
+                                </select>
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="hi-pattern-refresh">Refresh</button>
+                            </div>
+                            <div id="hi-patterns-summary" class="tc-events-list"></div>
+                        </div>
+
+                        <div id="hi-panel-compare" class="hi-tab-panel" hidden>
+                            <div class="tc-year-inputs" style="margin-bottom:0.4rem;">
+                                <input type="text" id="hi-compare-a" class="atlas-jump-input" style="flex:1;" value="Mughal Empire" placeholder="Entity A">
+                                <input type="text" id="hi-compare-b" class="atlas-jump-input" style="flex:1;" value="Ottoman Empire" placeholder="Entity B">
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="hi-compare-btn">Compare</button>
+                            </div>
+                            <div id="hi-compare-result" class="tc-events-list"></div>
+                        </div>
+
+                        <div id="hi-panel-evidence" class="hi-tab-panel" hidden>
+                            <div id="hi-evidence-list" class="tc-events-list"></div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- GROUP E: DATA QUALITY & FORECASTING -->
+            <div id="dossier-group-quality" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-quality" hidden>
+                <div class="dossier-diag-divider">Historical Data Diagnostics (Track A)</div>
+
+                <details class="atlas-section" id="dossier-reliability-section" open>
+                    <summary class="atlas-section-summary">Historical Data Reliability</summary>
+                    <div class="atlas-section-content">
+                        <div class="tc-intel-head" style="margin-bottom:0.4rem;">
+                            <strong id="rel-entity-name">—</strong>
+                            <span class="tc-reliability-badge tc-rel-moderate" id="rel-overall-badge">—</span>
+                        </div>
+                        <div id="rel-snapshot-notice" class="rel-notice-box atlas-muted-note">
+                            Select a historical entity to inspect snapshot &amp; data reliability.
+                        </div>
+                        <dl class="atlas-kv-list tc-audit-kv" id="rel-summary-kv">
+                            <div class="atlas-kv-row"><dt>Requested Year</dt><dd class="atlas-mono" id="rel-req-year">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Actual Snapshot</dt><dd class="atlas-mono" id="rel-snap-year">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Temporal Diff</dt><dd class="atlas-mono" id="rel-diff-years">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Availability</dt><dd class="atlas-mono" id="rel-availability">—</dd></div>
+                        </dl>
+                        <div id="rel-dimensions-list" class="rel-dimensions-list"></div>
+                        <div id="rel-limitations-note" class="lineage-canon-meta" style="margin-top:0.35rem;"></div>
+                    </div>
+                </details>
+
+                <details class="atlas-section" id="dossier-quality-section">
+                    <summary class="atlas-section-summary">Historical Data Quality</summary>
+                    <div class="atlas-section-content">
+                        <div class="dossier-stats-grid" style="margin-bottom:0.55rem;">
+                            <div class="dossier-stat-box">
+                                <span class="dossier-stat-label">Total Entities</span>
+                                <span class="dossier-stat-val atlas-mono" id="dq-total-entities">—</span>
+                            </div>
+                            <button type="button" class="dossier-stat-box dq-clickable" data-dq-metric="canonical_registry" title="Inspect mapped &amp; unmapped entities">
+                                <span class="dossier-stat-label">Canonical Registry</span>
+                                <span class="dossier-stat-val atlas-mono" id="dq-canonical-cov">—</span>
+                            </button>
+                            <button type="button" class="dossier-stat-box dq-clickable" data-dq-metric="boundary_snapshots" title="Inspect available snapshot coverage">
+                                <span class="dossier-stat-label">Boundary Snapshots</span>
+                                <span class="dossier-stat-val atlas-mono" id="dq-total-snapshots">—</span>
+                            </button>
+                            <button type="button" class="dossier-stat-box dq-clickable" data-dq-metric="provenance_coverage" title="Inspect source distribution">
+                                <span class="dossier-stat-label">Provenance Coverage</span>
+                                <span class="dossier-stat-val atlas-mono" id="dq-provenance-cov">—</span>
+                            </button>
+                        </div>
+                        <dl class="atlas-kv-list tc-audit-kv" id="dq-lineage-kv">
+                            <div class="atlas-kv-row"><dt>Snapshot Years</dt><dd class="atlas-mono" id="dq-snapshot-years">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Lineage Verified</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="lineage_verified" id="dq-lineage-verified">—</button></dd></div>
+                            <div class="atlas-kv-row"><dt>Invalid Geometries</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="invalid_geometries" id="dq-invalid-geoms">—</button></dd></div>
+                            <div class="atlas-kv-row"><dt>Multi-Code Entities</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="multi_code_entities" id="dq-multi-codes">—</button></dd></div>
+                            <div class="atlas-kv-row"><dt>Insufficient (&lt;2 Snaps)</dt><dd class="atlas-mono" id="dq-insufficient-snaps">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Event Sources</dt><dd class="atlas-mono" id="dq-event-sources">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Event Evidence</dt><dd class="atlas-mono" id="dq-event-evidence">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Event Associations</dt><dd class="atlas-mono" id="dq-event-assocs">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Period Coverage</dt><dd class="atlas-mono" id="dq-period-coverage">—</dd></div>
+                        </dl>
+                        <ul class="tc-warning-list" id="dq-warnings-list">
+                            <li class="tc-warning-item">Open section to load dataset quality audit.</li>
+                        </ul>
+                        <div id="dq-drilldown-box" class="dq-drilldown-box" hidden>
+                            <div class="tc-intel-head">
+                                <strong id="dq-drilldown-title">Records</strong>
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="dq-drilldown-close">Close</button>
+                            </div>
+                            <div class="tc-year-inputs" style="margin-bottom:0.35rem;">
+                                <input type="text" id="dq-drilldown-filter" class="atlas-jump-input" style="flex:1;" placeholder="Filter entity...">
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="dq-drilldown-search-btn">Go</button>
+                            </div>
+                            <div id="dq-drilldown-list" class="tc-events-list"></div>
+                            <div class="tc-intel-head" style="margin-top:0.35rem; margin-bottom:0;">
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="dq-drilldown-prev">Prev</button>
+                                <span id="dq-drilldown-page-info" class="lineage-canon-meta"></span>
+                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="dq-drilldown-next">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="atlas-section" id="dossier-continuity-section">
+                    <summary class="atlas-section-summary">Historical Continuity Audit</summary>
+                    <div class="atlas-section-content">
+                        <div class="lineage-kv-grid" style="margin-bottom:0.45rem;">
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Entities Audited</span><span class="lineage-kv-val" id="ca-total-entities">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Populated / Verified Dates</span><span class="lineage-kv-val" id="ca-date-ranges">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Findings (Conf / Susp)</span><span class="lineage-kv-val" id="ca-total-findings">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Affected Records</span><span class="lineage-kv-val" id="ca-affected-records">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Affected Entities</span><span class="lineage-kv-val" id="ca-affected-entities">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Mapped / Unmapped Labels</span><span class="lineage-kv-val" id="ca-boundary-mapping">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Pre / Post Snapshots</span><span class="lineage-kv-val" id="ca-pre-post-snaps">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Unresolved Attribution</span><span class="lineage-kv-val" id="ca-unresolved-attr">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Unverified / Missing Lineage</span><span class="lineage-kv-val" id="ca-lineage-issues">—</span></div>
+                            <div class="lineage-kv-card"><span class="lineage-kv-label">Source Coverage</span><span class="lineage-kv-val" id="ca-source-coverage">—</span></div>
+                        </div>
+                        <div class="tc-year-inputs" style="margin-bottom:0.4rem;">
+                            <select id="ca-filter-severity" class="tc-preset-select" style="width:auto;" aria-label="Filter continuity findings by severity">
+                                <option value="">All Severities</option>
+                                <option value="confirmed">Confirmed Problems</option>
+                                <option value="suspected">Suspected / Research</option>
+                            </select>
+                            <select id="ca-filter-classification" class="tc-preset-select" style="width:auto;" aria-label="Filter continuity findings by classification">
+                                <option value="">All Classifications</option>
+                                <option value="ANACHRONISTIC">ANACHRONISTIC</option>
+                                <option value="CONFLICTING">CONFLICTING</option>
+                                <option value="MISSING_DATA">MISSING_DATA</option>
+                                <option value="UNVERIFIED">UNVERIFIED</option>
+                                <option value="PARTIALLY_VERIFIED">PARTIALLY_VERIFIED</option>
+                            </select>
+                            <button type="button" class="atlas-tl-btn tc-jump-btn" id="ca-refresh-btn">Refresh</button>
+                        </div>
+                        <div id="ca-findings-list" class="tc-events-list">
+                            <span class="atlas-muted-note">Open section to inspect global historical continuity findings.</span>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="dossier-trackb-boundary" id="dossier-trackb-boundary">
+                    <div class="dossier-diag-divider dossier-diag-divider-modern">Modern Geopolitical Intelligence (Track B &mdash; Non-Historical)</div>
+                    <p class="dossier-trackb-separation-note">
+                        Track B monitors contemporary GDELT/RSS signals for modern forecasting readiness. It is independent of Track A historical evidence.
                     </p>
                 </div>
-            </details>
 
-            <!-- 2. MAPS & TERRITORY -->
-            <details class="atlas-section" open>
-                <summary class="atlas-section-summary">Maps &amp; Territory</summary>
-                <div class="atlas-section-content">
-                    <div class="dossier-stats-grid">
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Territory Area</span>
-                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-area">—</span>
+                <details class="atlas-section" id="dossier-trackb-section">
+                    <summary class="atlas-section-summary">Modern Forecasting Readiness (Track B)</summary>
+                    <div class="atlas-section-content">
+                        <div class="atlas-muted-note" style="font-weight:600; margin-bottom:0.25rem;">A. Observed Signals (GDELT/RSS)</div>
+                        <dl class="atlas-kv-list tc-audit-kv" style="margin-bottom:0.45rem;">
+                            <div class="atlas-kv-row"><dt>Processed Events</dt><dd class="atlas-mono" id="tb-events">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Strict Bilateral</dt><dd class="atlas-mono" id="tb-bilateral">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Active Obs. Days</dt><dd class="atlas-mono" id="tb-days">—</dd></div>
+                        </dl>
+                        <div class="atlas-muted-note" style="font-weight:600; margin-bottom:0.25rem;">B. Data Eligibility</div>
+                        <dl class="atlas-kv-list tc-audit-kv" style="margin-bottom:0.45rem;">
+                            <div class="atlas-kv-row"><dt>Eligible Territories</dt><dd class="atlas-mono" id="tb-elig-terrs">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Eligible Pairs</dt><dd class="atlas-mono" id="tb-elig-pairs">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Pair Coverage</dt><dd class="atlas-mono" id="tb-pair-reasons">—</dd></div>
+                        </dl>
+                        <div class="atlas-muted-note" style="font-weight:600; margin-bottom:0.25rem;">C. Model Development &amp; Evaluation</div>
+                        <dl class="atlas-kv-list tc-audit-kv" style="margin-bottom:0.45rem;">
+                            <div class="atlas-kv-row"><dt>Registered Models</dt><dd class="atlas-mono" id="tb-reg-models">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Evaluation Runs</dt><dd class="atlas-mono" id="tb-eval-runs">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Calibration / CIs</dt><dd class="atlas-mono" id="tb-cal-status">—</dd></div>
+                        </dl>
+                        <div class="atlas-muted-note" style="font-weight:600; margin-bottom:0.25rem;">D. Production Forecasts</div>
+                        <dl class="atlas-kv-list tc-audit-kv" style="margin-bottom:0.35rem;">
+                            <div class="atlas-kv-row"><dt>Forecast Status</dt><dd class="atlas-mono" id="tb-prod-status">—</dd></div>
+                        </dl>
+                        <div class="rel-notice-box rel-notice-approx" id="tb-disclosure" style="margin-top:0.35rem;">
+                            Open section to inspect Track B empirical evaluation readiness.
                         </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Max Extent</span>
-                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-max-area">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Snapshots</span>
-                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-snapshots">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Centroid</span>
-                            <span class="dossier-stat-val atlas-mono" id="dossier-stat-centroid">—</span>
-                        </div>
+                        <div class="atlas-muted-note" style="font-weight:600; margin:0.5rem 0 0.25rem;">E. Data Operations &amp; Ingestion Continuity</div>
+                        <dl class="atlas-kv-list tc-audit-kv" id="tb-ops-kv">
+                            <div class="atlas-kv-row"><dt>Latest Ingestion</dt><dd class="atlas-mono" id="tb-latest-ing">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Source Health</dt><dd class="atlas-mono" id="tb-src-health">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Recent Failures</dt><dd class="atlas-mono" id="tb-ing-failures">—</dd></div>
+                            <div class="atlas-kv-row"><dt>UTC Day Streak</dt><dd class="atlas-mono" id="tb-day-streak">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Missing (30d)</dt><dd class="atlas-mono" id="tb-missing-days">—</dd></div>
+                        </dl>
                     </div>
-                    <h4 class="atlas-subhead">Territorial Area Over Time (km&sup2;)</h4>
-                    <div class="dossier-chart-wrap" id="dossier-area-chart">
-                        <span class="atlas-muted-note">No snapshot series loaded.</span>
-                    </div>
-                </div>
-            </details>
-
-            <!-- 2.5 TERRITORIAL CHANGE ANALYSIS -->
-            <details class="atlas-section" id="dossier-change-section" open>
-                <summary class="atlas-section-summary">Territorial Change Analysis</summary>
-                <div class="atlas-section-content">
-                    <div class="tc-entity-row">
-                        <span class="dossier-stat-label" style="margin:0;">Entity</span>
-                        <strong id="tc-entity-name" class="tc-entity-name">—</strong>
-                    </div>
-
-                    <div class="tc-year-grid">
-                        <div class="tc-year-col">
-                            <label for="tc-start-year" class="dossier-stat-label">Start Year</label>
-                            <div class="tc-year-inputs">
-                                <input type="number" id="tc-start-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="Start">
-                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-start-btn" title="Jump main timeline to Start Year">Go</button>
-                            </div>
-                            <select id="tc-start-preset" class="tc-preset-select" aria-label="Start snapshot preset"></select>
-                        </div>
-                        <div class="tc-year-col">
-                            <label for="tc-end-year" class="dossier-stat-label">End Year</label>
-                            <div class="tc-year-inputs">
-                                <input type="number" id="tc-end-year" class="atlas-jump-input tc-year-input" step="1" min="-12000" max="2026" placeholder="End">
-                                <button type="button" class="atlas-tl-btn tc-jump-btn" id="tc-jump-end-btn" title="Jump main timeline to End Year">Go</button>
-                            </div>
-                            <select id="tc-end-preset" class="tc-preset-select" aria-label="End snapshot preset"></select>
-                        </div>
-                    </div>
-
-                    <div class="tc-actions-row">
-                        <button type="button" class="atlas-tl-btn tc-primary-btn" id="tc-compare-btn">Compare</button>
-                        <button type="button" class="atlas-tl-btn" id="tc-reset-btn">Reset</button>
-                    </div>
-
-                    <div id="tc-status" class="atlas-muted-note tc-status-box">
-                        Select an entity and two years to compare historical boundaries.
-                    </div>
-
-                    <div class="tc-toggles" id="tc-layer-toggles">
-                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-gained" checked> <span class="tc-swatch tc-swatch-gained"></span> Gained</label>
-                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-lost" checked> <span class="tc-swatch tc-swatch-lost"></span> Lost</label>
-                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-retained" checked> <span class="tc-swatch tc-swatch-retained"></span> Retained</label>
-                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-start"> <span class="tc-swatch tc-swatch-start"></span> Start Border</label>
-                        <label class="tc-toggle-chip"><input type="checkbox" id="tc-toggle-end"> <span class="tc-swatch tc-swatch-end"></span> End Border</label>
-                    </div>
-
-                    <div class="dossier-stats-grid tc-metrics-grid" id="tc-metrics-grid">
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Start Area</span>
-                            <span class="dossier-stat-val atlas-mono" id="tc-val-start">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">End Area</span>
-                            <span class="dossier-stat-val atlas-mono" id="tc-val-end">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Gained Territory</span>
-                            <span class="dossier-stat-val atlas-mono tc-pos" id="tc-val-gained">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Lost Territory</span>
-                            <span class="dossier-stat-val atlas-mono tc-neg" id="tc-val-lost">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Retained Territory</span>
-                            <span class="dossier-stat-val atlas-mono" id="tc-val-retained">—</span>
-                        </div>
-                        <div class="dossier-stat-box">
-                            <span class="dossier-stat-label">Net Change</span>
-                            <span class="dossier-stat-val atlas-mono" id="tc-val-net">—</span>
-                        </div>
-                    </div>
-
-                    <div class="tc-intel-card" id="tc-intelligence-box" hidden>
-                        <div class="tc-intel-head">
-                            <span class="dossier-stat-label" style="margin:0;">Territorial Intelligence</span>
-                            <span class="tc-regime-tag" id="tc-regime-tag">—</span>
-                        </div>
-                        <p class="tc-intel-summary" id="tc-intel-summary"></p>
-                    </div>
-
-                    <div class="tc-intel-card" id="tc-validation-box" hidden>
-                        <div class="tc-intel-head">
-                            <span class="dossier-stat-label" style="margin:0;">Data Validation</span>
-                            <span class="tc-reliability-badge" id="tc-reliability-badge">—</span>
-                        </div>
-                        <div class="tc-meta-line" id="tc-identity-meta"></div>
-                        <dl class="atlas-kv-list tc-audit-kv" id="tc-audit-kv"></dl>
-                        <ul class="tc-warning-list" id="tc-warning-list"></ul>
-                    </div>
-
-                    <div class="tc-intel-card" id="tc-events-box" hidden>
-                        <div class="tc-intel-head">
-                            <span class="dossier-stat-label" style="margin:0;">Correlated Events &amp; Lineage</span>
-                        </div>
-                        <div id="tc-events-list" class="tc-events-list"></div>
-                    </div>
-                </div>
-            </details>
-
-            <!-- 3. CHANGES & EVENTS -->
-            <details class="atlas-section">
-                <summary class="atlas-section-summary">Changes &amp; Events</summary>
-                <div class="atlas-section-content" id="dossier-changes-list">
-                    <span class="atlas-muted-note">No territorial transition records loaded.</span>
-                </div>
-            </details>
-
-            <!-- 4. HISTORICAL LINEAGE -->
-            <details class="atlas-section">
-                <summary class="atlas-section-summary">Historical Lineage</summary>
-                <div class="atlas-section-content">
-                    <div class="dossier-lineage-list" id="dossier-lineage-list">
-                        <span class="atlas-muted-note">No Neo4j lineage edges recorded for this entity.</span>
-                    </div>
-                </div>
-            </details>
-
-            <!-- 5. GEOPOLITICAL INTELLIGENCE -->
-            <details class="atlas-section" open>
-                <summary class="atlas-section-summary">Geopolitical Intelligence</summary>
-                <div class="atlas-section-content">
-                    <div class="dossier-stat-box" style="margin-bottom: 0.7rem;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-                            <span class="dossier-stat-label" style="margin:0;">Unrest Score (0 &ndash; 100)</span>
-                            <span class="dossier-stat-val atlas-mono" id="dossier-unrest-score">—</span>
-                        </div>
-                        <div class="econ-bar-track">
-                            <div class="econ-bar-fill econ-bar-safe" id="dossier-unrest-bar" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                    <dl class="atlas-kv-list" id="dossier-geo-indicators">
-                        <div class="atlas-kv-row"><dt>Signal Source</dt><dd class="atlas-mono" id="dossier-ind-source">—</dd></div>
-                        <div class="atlas-kv-row"><dt>Structural Friction</dt><dd class="atlas-mono" id="dossier-ind-friction">—</dd></div>
-                    </dl>
-                </div>
-            </details>
-
-            <!-- 6. EXTERNAL SOURCES -->
-            <details class="atlas-section">
-                <summary class="atlas-section-summary">External Sources</summary>
-                <div class="atlas-section-content">
-                    <div id="dossier-wiki-content" class="dossier-wiki-content">
-                        <span class="atlas-muted-note">Select an entity to load Wikipedia &amp; dataset references.</span>
-                    </div>
-                    <div class="atlas-source-footer" id="dossier-dataset-sources">
-                        Dataset: <code>historical-basemaps</code> (PostGIS)
-                    </div>
-                </div>
-            </details>
+                </details>
+            </div>
         </div>
     </aside>
 
@@ -469,5 +740,5 @@
 
 {% block extra_js %}
 <script src="/static/js/external-apis.js?v=24"></script>
-<script type="module" src="/static/js/explore.js?v=49"></script>
+<script type="module" src="/static/js/explore.js?v=67"></script>
 {% endblock %}

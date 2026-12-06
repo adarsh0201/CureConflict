@@ -55,9 +55,13 @@ class Command(BaseCommand):
             else DEFAULT_RSS_FEEDS
         )
 
+        total_fetched = 0
         total_created = 0
         total_skipped = 0
         total_processed = 0
+        total_failures = 0
+        latest_pub = None
+        errors = []
 
         for feed_info in feeds:
             feed_name = feed_info["name"]
@@ -76,7 +80,18 @@ class Command(BaseCommand):
                 },
             )
 
-            entries = self._fetch_entries(feed_url)
+            try:
+                entries = self._fetch_entries(feed_url)
+            except Exception as exc:
+                total_failures += 1
+                errors.append(f"{feed_name}: {exc}")
+                continue
+            if not entries:
+                total_failures += 1
+                errors.append(f"{feed_name}: 0 entries retrieved")
+                continue
+
+            total_fetched += len(entries)
             self.stdout.write(f"Retrieved {len(entries)} items from feed.")
 
             for entry in entries:
@@ -88,13 +103,21 @@ class Command(BaseCommand):
                     total_skipped += 1
                     continue
 
+                pub_at = entry.get("published_at") or timezone.now()
+                if pub_at.tzinfo is None:
+                    pub_at = pub_at.replace(tzinfo=dt_timezone.utc)
+                else:
+                    pub_at = pub_at.astimezone(dt_timezone.utc)
+                if latest_pub is None or pub_at > latest_pub:
+                    latest_pub = pub_at
+
                 raw_event = RawEvent.objects.create(
                     source=source,
                     external_id=external_id,
                     url=entry.get("url", ""),
                     title=entry.get("title", ""),
                     raw_content=entry.get("summary", ""),
-                    published_at=entry.get("published_at") or timezone.now(),
+                    published_at=pub_at,
                     status=RawEvent.ProcessingStatus.PENDING,
                     metadata={
                         "feed_url": feed_url,
@@ -107,6 +130,16 @@ class Command(BaseCommand):
                 processed = self._trigger_nlp(raw_event, force_sync)
                 if processed:
                     total_processed += 1
+
+        self.last_run_stats = {
+            "fetched": total_fetched,
+            "created": total_created,
+            "duplicates": total_skipped,
+            "processed": total_processed,
+            "failures": total_failures,
+            "error_details": "; ".join(errors)[:1000],
+            "latest_published_at": latest_pub,
+        }
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -156,6 +189,10 @@ class Command(BaseCommand):
                 if pub_str:
                     try:
                         pub_date = parsedate_to_datetime(pub_str)
+                        if pub_date.tzinfo is None:
+                            pub_date = pub_date.replace(tzinfo=dt_timezone.utc)
+                        else:
+                            pub_date = pub_date.astimezone(dt_timezone.utc)
                     except Exception:
                         pass
                 entries.append({

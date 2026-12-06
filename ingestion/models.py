@@ -164,3 +164,45 @@ class GdeltEvent(models.Model):
         db_table = "ingestion_gdelt_partitioned"
         verbose_name = "GDELT Partitioned Event"
         verbose_name_plural = "GDELT Partitioned Events"
+
+
+class IngestionRun(models.Model):
+    """
+    Phase 9.3A.2: Auditable execution record for scheduled and manual ingestion runs.
+    Tracks source-level health, duplicates, failures, and latest observed publication timestamp.
+    """
+
+    class RunStatus(models.TextChoices):
+        RUNNING = "RUNNING", "Running"
+        SUCCESS = "SUCCESS", "Success"
+        PARTIAL = "PARTIAL", "Partial Success"
+        FAILED = "FAILED", "Failed"
+
+    run_id = models.CharField(max_length=64, unique=True, db_index=True)
+    source = models.ForeignKey(
+        Source,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ingestion_runs",
+    )
+    source_label = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=16, choices=RunStatus.choices, default=RunStatus.RUNNING, db_index=True)
+    started_at = models.DateTimeField(db_index=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    records_fetched = models.IntegerField(default=0)
+    records_created = models.IntegerField(default=0)
+    duplicates_detected = models.IntegerField(default=0)
+    records_processed = models.IntegerField(default=0)
+    failures = models.IntegerField(default=0)
+    error_details = models.TextField(blank=True)
+    latest_published_at = models.DateTimeField(null=True, blank=True)
+    retry_count = models.IntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Ingestion Run"
+        verbose_name_plural = "Ingestion Runs"
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"IngestionRun {self.run_id} [{self.source_label}: {self.status}]"

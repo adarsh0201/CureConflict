@@ -199,6 +199,26 @@ REST_FRAMEWORK = {
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
 
+# Redis Cache Configuration (DB 1 isolated from Celery DB 0; safe runtime fallback in api/cache_utils.py)
+_default_redis_cache_url = (
+    CELERY_BROKER_URL.rsplit("/", 1)[0] + "/1"
+    if CELERY_BROKER_URL.startswith(("redis://", "rediss://"))
+    else "redis://localhost:6379/1"
+)
+REDIS_CACHE_URL = os.environ.get("REDIS_CACHE_URL", _default_redis_cache_url)
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_CACHE_URL,
+        "KEY_PREFIX": "cc_p11",
+        "TIMEOUT": 300,
+        "OPTIONS": {
+            "socket_connect_timeout": 1,
+            "socket_timeout": 1,
+        },
+    }
+}
+
 # Neo4j Knowledge Graph Configuration (runs alongside PostgreSQL)
 NEO4J_URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.environ.get("NEO4J_USER", "neo4j")
@@ -239,5 +259,9 @@ CELERY_BEAT_SCHEDULE = {
     "refresh-unrest-meters-every-7-days": {
         "task": "prediction.tasks.refresh_all_unrest_meters_task",
         "schedule": crontab(minute=30, hour=2, day_of_week="sunday"),
+    },
+    "daily-ingestion-coverage-audit": {
+        "task": "ingestion.tasks.daily_coverage_audit_task",
+        "schedule": crontab(minute=15, hour=0),
     },
 }

@@ -31,12 +31,16 @@ MODEL_PATH = ARTIFACT_DIR / "economic_fallout_xgb.joblib"
 _LOADED_BUNDLE = None
 
 
-def _build_training_panel(n_samples: int = 800):
+def _build_training_panel(n_samples: int = 800, allow_synthetic: bool = False):
     """
-    Construct historical panel sequences mapping:
-      [unrest_score, cpi_annual_pct, cpi_momentum, food_import_dep, fao_pressure, is_grain_exporter]
-    to 3-6 month binary economic fallout targets (severe inflation spike & food supply disruption).
+    Isolated development-only synthetic panel generator.
+    Raises RuntimeError unless allow_synthetic=True is explicitly passed.
     """
+    if not allow_synthetic:
+        raise RuntimeError(
+            "Synthetic economic training panel is disabled for production scoring (Phase 9.1). "
+            "Pass allow_synthetic=True only for isolated development experiments."
+        )
     rng = np.random.default_rng(42)
 
     unrest = rng.uniform(5.0, 95.0, size=n_samples)
@@ -82,15 +86,22 @@ def _create_calibrated_xgb():
     ])
 
 
-def train_economic_fallout_models() -> dict:
+def train_economic_fallout_models(allow_synthetic: bool = False) -> dict:
     """
-    Train calibrated XGBoost models for 3-6 month Inflation Spike Risk
-    and Food Shortage Risk, evaluate Brier/AUC metrics, and persist to disk.
+    Train calibrated models for 3-6 month Inflation Spike & Food Shortage Risk.
+    Disabled for production unless allow_synthetic=True (labelled as synthetic prototype).
     """
+    if not allow_synthetic:
+        return {
+            "status": "insufficient_data",
+            "is_synthetic": False,
+            "production_blocked": True,
+            "reason": "Synthetic economic panel training is disabled for production (Phase 9.1).",
+        }
     global _LOADED_BUNDLE
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
-    X, y_inf, y_food = _build_training_panel(n_samples=1000)
+    X, y_inf, y_food = _build_training_panel(n_samples=1000, allow_synthetic=True)
 
     X_tr, X_val, yi_tr, yi_val, yf_tr, yf_val = train_test_split(
         X, y_inf, y_food, test_size=0.2, random_state=42
@@ -109,7 +120,9 @@ def train_economic_fallout_models() -> dict:
         "inflation_auc": round(float(roc_auc_score(yi_val, inf_probs)), 4),
         "food_brier": round(float(brier_score_loss(yf_val, food_probs)), 4),
         "food_auc": round(float(roc_auc_score(yf_val, food_probs)), 4),
-        "model_version": "xgb-economic-v1.0" if xgb is not None else "gb-economic-v1.0",
+        "model_version": "SYNTHETIC-DEV-xgb-economic-v1.0" if xgb is not None else "SYNTHETIC-DEV-gb-economic-v1.0",
+        "is_synthetic": True,
+        "production_eligible": False,
     }
 
     bundle = {
@@ -130,17 +143,26 @@ def _get_model_bundle():
     if MODEL_PATH.exists():
         _LOADED_BUNDLE = joblib.load(MODEL_PATH)
         return _LOADED_BUNDLE
-    train_economic_fallout_models()
-    return _LOADED_BUNDLE
+    return None
 
 
 def predict_economic_risk_xgb(iso3: str, unrest_score: float) -> dict:
     """
-    Run inference with the trained XGBoost models using the live unrest_score
-    and World Bank / FAO macro baselines to return 3-6 month probabilities (%).
+    Run inference only if a non-synthetic empirical bundle exists; otherwise return insufficient_data
+    with explicit synthetic disclosure.
     """
     code = (iso3 or "").strip().upper()
     bundle = _get_model_bundle()
+    if bundle is None or bundle.get("metrics", {}).get("is_synthetic", True):
+        return {
+            "status": "insufficient_data",
+            "inflation_spike_risk": None,
+            "food_shortage_risk": None,
+            "horizon": "3-6 Months",
+            "is_synthetic_disabled": True,
+            "model_version": bundle["metrics"]["model_version"] if bundle else "none",
+            "disclosure": "Synthetic economic prototype disabled from production scoring (Phase 9.1).",
+        }
 
     wb = fetch_world_bank_macro(code)
     fao = fetch_fao_food_index()

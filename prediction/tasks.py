@@ -37,11 +37,90 @@ FEATURE_NAMES = [
     "Bilateral Event Frequency",
 ]
 
+MIN_OBSERVATION_DAYS = 30
+MIN_RESOLVED_EVENTS = 20
 
-def extract_pair_features(pair: TerritoryPair, window_days: int = 90):
+
+def evaluate_territory_eligibility(territory, window_days: int | None = None) -> dict:
     """
-    Extracts calibrated geopolitical & strategic features from ProcessedEvent and PayoffMatrix.
-    Returns a numpy array of feature values and a dictionary of raw metrics.
+    Phase 9.1 Section 7: Check minimum operational evidence gates for a Territory.
+    Requires >= 30 distinct observation days and >= 20 resolved real events.
+    """
+    from django.db.models.functions import Coalesce, TruncDate
+
+    qs = ProcessedEvent.objects.filter(
+        Q(primary_territory=territory) | Q(secondary_territory=territory)
+    )
+    if window_days is not None:
+        cutoff = timezone.now() - timedelta(days=window_days)
+        qs = qs.filter(Q(raw_event__published_at__gte=cutoff) | Q(raw_event__published_at__isnull=True, processed_at__gte=cutoff))
+
+    event_count = qs.count()
+    days = (
+        qs.annotate(obs_day=TruncDate(Coalesce("raw_event__published_at", "processed_at")))
+        .values("obs_day")
+        .distinct()
+        .count()
+    )
+    reasons = []
+    if days < MIN_OBSERVATION_DAYS:
+        reasons.append(f"Only {days} distinct observation days (minimum {MIN_OBSERVATION_DAYS} required).")
+    if event_count < MIN_RESOLVED_EVENTS:
+        reasons.append(f"Only {event_count} resolved events (minimum {MIN_RESOLVED_EVENTS} required).")
+
+    eligible = (days >= MIN_OBSERVATION_DAYS) and (event_count >= MIN_RESOLVED_EVENTS)
+    return {
+        "territory_iso3": territory.iso3,
+        "eligible": eligible,
+        "status": "eligible" if eligible else "insufficient_data",
+        "distinct_observation_days": days,
+        "resolved_event_count": event_count,
+        "reasons": reasons,
+    }
+
+
+def evaluate_pair_eligibility(pair: TerritoryPair, window_days: int | None = None) -> dict:
+    """
+    Phase 9.1 Section 7: Check minimum operational evidence gates for a TerritoryPair.
+    """
+    from django.db.models.functions import Coalesce, TruncDate
+
+    qs = ProcessedEvent.objects.filter(
+        Q(primary_territory=pair.territory_a, secondary_territory=pair.territory_b)
+        | Q(primary_territory=pair.territory_b, secondary_territory=pair.territory_a)
+    )
+    if window_days is not None:
+        cutoff = timezone.now() - timedelta(days=window_days)
+        qs = qs.filter(Q(raw_event__published_at__gte=cutoff) | Q(raw_event__published_at__isnull=True, processed_at__gte=cutoff))
+
+    event_count = qs.count()
+    days = (
+        qs.annotate(obs_day=TruncDate(Coalesce("raw_event__published_at", "processed_at")))
+        .values("obs_day")
+        .distinct()
+        .count()
+    )
+    reasons = []
+    if days < MIN_OBSERVATION_DAYS:
+        reasons.append(f"Only {days} distinct observation days (minimum {MIN_OBSERVATION_DAYS} required).")
+    if event_count < MIN_RESOLVED_EVENTS:
+        reasons.append(f"Only {event_count} resolved bilateral events (minimum {MIN_RESOLVED_EVENTS} required).")
+
+    eligible = (days >= MIN_OBSERVATION_DAYS) and (event_count >= MIN_RESOLVED_EVENTS)
+    return {
+        "pair": f"{pair.territory_a.iso3}-{pair.territory_b.iso3}",
+        "eligible": eligible,
+        "status": "eligible" if eligible else "insufficient_data",
+        "distinct_observation_days": days,
+        "resolved_event_count": event_count,
+        "reasons": reasons,
+    }
+
+
+def extract_pair_features(pair: TerritoryPair, window_days: int = 90, allow_priors: bool = False):
+    """
+    Extracts empirical geopolitical & strategic features from ProcessedEvent and PayoffMatrix.
+    Returns None when real bilateral evidence is insufficient (unless allow_priors=True for isolated dev tests).
     """
     now = timezone.now()
     window_start = now - timedelta(days=window_days)
@@ -60,16 +139,16 @@ def extract_pair_features(pair: TerritoryPair, window_days: int = 90):
             std_goldstein=StdDev("goldstein_score"),
             avg_sentiment=Avg("sentiment_score"),
         )
-        goldstein_avg = float(agg["avg_goldstein"]) if agg["avg_goldstein"] is not None else -1.5
-        goldstein_std = float(agg["std_goldstein"]) if agg["std_goldstein"] is not None else 1.2
-        sentiment_avg = float(agg["avg_sentiment"]) if agg["avg_sentiment"] is not None else -0.1
+        goldstein_avg = float(agg["avg_goldstein"]) if agg["avg_goldstein"] is not None else 0.0
+        goldstein_std = float(agg["std_goldstein"]) if agg["std_goldstein"] is not None else 0.0
+        sentiment_avg = float(agg["avg_sentiment"]) if agg["avg_sentiment"] is not None else 0.0
 
         mil_count = events.filter(category=ProcessedEvent.EventCategory.MILITARY).count()
         pol_count = events.filter(category=ProcessedEvent.EventCategory.POLITICS).count()
         mil_rate = mil_count / max(count, 1)
         rhetoric_rate = pol_count / max(count, 1)
-    else:
-        # Calibrated baseline empirical priors if events are bootstrapping
+    elif allow_priors:
+        # Isolated development-only priors; never used in production scoring
         is_high_tension = any(x in (pair.territory_a.iso3 + pair.territory_b.iso3) for x in ["PAK", "UKR", "PSE"])
         goldstein_avg = -3.8 if is_high_tension else -1.8
         goldstein_std = 1.4 if is_high_tension else 0.8
@@ -77,6 +156,8 @@ def extract_pair_features(pair: TerritoryPair, window_days: int = 90):
         mil_rate = 0.35 if is_high_tension else 0.15
         rhetoric_rate = 0.40 if is_high_tension else 0.25
         count = 12 if is_high_tension else 6
+    else:
+        return None
 
     # Feature 6: Game Theory Escalation Pressure
     latest_matrix = PayoffMatrix.objects.filter(territory_pair=pair).order_by("-created_at").first()
@@ -104,11 +185,16 @@ def extract_pair_features(pair: TerritoryPair, window_days: int = 90):
     return np.array(features, dtype=np.float32)
 
 
-def generate_walk_forward_dataset(n_samples: int = 150):
+def generate_walk_forward_dataset(n_samples: int = 150, allow_synthetic: bool = False):
     """
-    Generates historical walk-forward training windows adhering to ViEWS methodology.
-    Simulates temporal feature state sequences and binary 3-month escalation outcomes.
+    Isolated development-only synthetic dataset generator.
+    Raises RuntimeError unless allow_synthetic=True is explicitly passed.
     """
+    if not allow_synthetic:
+        raise RuntimeError(
+            "Synthetic dataset generation is disabled for production scoring (Phase 9.1). "
+            "Pass allow_synthetic=True only for isolated development experiments."
+        )
     np.random.seed(42)
     X = []
     y = []
@@ -144,19 +230,37 @@ def generate_walk_forward_dataset(n_samples: int = 150):
     return np.array(X, dtype=np.float32), np.array(y, dtype=int)
 
 
-def train_and_forecast_risk(forecast_window_days: int = 90):
+def train_and_forecast_risk(forecast_window_days: int = 90, allow_synthetic: bool = False):
     """
-    Trains calibrated XGBoost risk model on walk-forward sequences,
-    computes calibrated escalation probabilities with 90% confidence intervals,
-    calculates SHAP feature attributions, and saves to RiskScore.
+    Phase 9.1: Enforces minimum evidence gates (30 observation days, 20 resolved events)
+    and isolates synthetic training from production scoring.
     """
+    pairs = TerritoryPair.objects.select_related("territory_a", "territory_b").all()
+    eligibility = [evaluate_pair_eligibility(pair, window_days=forecast_window_days) for pair in pairs]
+    eligible_pairs = [e for e in eligibility if e["eligible"]]
+
+    if not allow_synthetic:
+        return {
+            "status": "insufficient_data" if not eligible_pairs else "awaiting_phase92_empirical_model",
+            "count": 0,
+            "eligible_pairs": len(eligible_pairs),
+            "ineligible_pairs": [e for e in eligibility if not e["eligible"]],
+            "is_synthetic": False,
+            "production_blocked": True,
+            "reason": (
+                "Production synthetic scoring is disabled (Phase 9.1). Empirical forecasting requires "
+                ">= 30 distinct observation days and >= 20 resolved bilateral events per pair plus Phase 9.2 evaluation."
+            ),
+            "scores": [],
+        }
+
     now = timezone.now().date()
     window_end = now + timedelta(days=forecast_window_days)
 
-    # 1. Generate & train walk-forward calibrated model
-    X_train, y_train = generate_walk_forward_dataset(n_samples=200)
+    # Isolated development-only synthetic experiment
+    X_train, y_train = generate_walk_forward_dataset(n_samples=200, allow_synthetic=True)
 
-    model_version = "xgb-v0.2-views-calibrated"
+    model_version = "SYNTHETIC-DEV-xgb-v0.2"
     explainer = None
 
     if xgb is not None:
@@ -197,7 +301,7 @@ def train_and_forecast_risk(forecast_window_days: int = 90):
     created_scores = []
 
     for pair in pairs:
-        x_pair = extract_pair_features(pair, window_days=forecast_window_days)
+        x_pair = extract_pair_features(pair, window_days=forecast_window_days, allow_priors=True)
         prob = float(calibrated_model.predict_proba(x_pair.reshape(1, -1))[0, 1])
 
         # Calibrated 90% Confidence Interval: [P - margin, P + margin]
@@ -246,12 +350,12 @@ def train_and_forecast_risk(forecast_window_days: int = 90):
 @shared_task
 def train_prediction_pipeline_task(forecast_days: int = 90):
     """
-    Celery periodic task to train walk-forward risk models and update RiskScore records.
+    Celery periodic task to check eligibility gates (synthetic training disabled for production).
     """
-    result = train_and_forecast_risk(forecast_window_days=forecast_days)
+    result = train_and_forecast_risk(forecast_window_days=forecast_days, allow_synthetic=False)
     return (
-        f"Generated {result['count']} calibrated risk forecasts via {result['model_version']}. "
-        f"Validation Brier Score: {result['brier_score']}."
+        f"Prediction pipeline status: {result.get('status')} | "
+        f"Eligible pairs: {result.get('eligible_pairs', 0)} | {result.get('reason', '')}"
     )
 
 
