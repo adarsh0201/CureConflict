@@ -1,0 +1,531 @@
+/* ==========================================================================
+   WESTPHALIA — UI-A5 Conflict Investigation & Human Evaluation Redesign
+   Unifies /conflict-corridor/ onto shared --wp-* semantic design tokens
+   Supports Light, Dark, and System themes with zero duplicate theme system.
+   ========================================================================== */
+
+.cci-shell {
+  background-color: var(--wp-bg-canvas);
+  color: var(--wp-text-primary);
+  font-family: var(--wp-font-sans);
+}
+
+/* ---------------- Investigation Launcher & Forms ---------------- */
+.cci-hero,
+.cci-status-card,
+.cci-panel,
+.cci-saved-drawer,
+.cci-empty-card,
+.cci-report-section,
+.cci-card,
+.cci-ev-card,
+.cci-tl-item,
+.cci-followup-item {
+  background-color: var(--wp-card-bg);
+  border-color: var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.cci-kicker {
+  font-family: var(--wp-font-mono);
+  color: var(--wp-accent-secondary);
+  letter-spacing: 0.08em;
+}
+
+.cci-title,
+.cci-active-title,
+.cci-panel h2,
+.cci-panel h3,
+.cci-panel h4,
+.cci-report-section h3 {
+  font-family: var(--wp-font-serif);
+  color: var(--wp-text-primary);
+}
+
+.cci-subtitle,
+.cci-muted,
+.cci-hint,
+.cci-field label {
+  color: var(--wp-text-secondary);
+}
+
+.cci-country-box,
+.cci-input,
+.cci-select,
+textarea.cci-input {
+  background-color: var(--wp-input-bg);
+  border-color: var(--wp-input-border);
+  color: var(--wp-text-primary);
+}
+
+.cci-input::placeholder,
+textarea.cci-input::placeholder {
+  color: var(--wp-text-muted);
+}
+
+.cci-country-box:focus-within,
+.cci-input:focus,
+.cci-select:focus {
+  border-color: var(--wp-focus-ring);
+  box-shadow: 0 0 0 2px var(--wp-accent-soft);
+}
+
+.cci-chip {
+  background-color: var(--wp-accent-soft);
+  color: var(--wp-accent-primary);
+  border: 1px solid var(--wp-border-subtle);
+}
+
+.cci-chip button {
+  color: var(--wp-accent-primary);
+}
+
+.cci-country-dropdown {
+  background-color: var(--wp-bg-surface);
+  border-color: var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-md);
+}
+
+.cci-country-option {
+  color: var(--wp-text-primary);
+  border-bottom-color: var(--wp-divider);
+}
+
+.cci-country-option:hover,
+.cci-country-option:focus {
+  background-color: var(--wp-bg-elevated);
+}
+
+.cci-options-toggle {
+  border-color: var(--wp-border-subtle);
+  background-color: var(--wp-bg-elevated);
+}
+
+.cci-options-toggle summary {
+  color: var(--wp-text-primary);
+}
+
+/* ---------------- Buttons ---------------- */
+.cci-btn {
+  background-color: var(--wp-btn-secondary-bg);
+  border-color: var(--wp-border-strong);
+  color: var(--wp-text-primary);
+}
+
+.cci-btn:hover {
+  background-color: var(--wp-btn-secondary-hover);
+}
+
+.cci-btn-primary {
+  background-color: var(--wp-accent-primary);
+  border-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary-fg);
+}
+
+.cci-btn-primary:hover {
+  background-color: var(--wp-accent-primary-hover);
+  border-color: var(--wp-accent-primary-hover);
+}
+
+.cci-btn-danger {
+  background-color: var(--wp-error-bg);
+  border-color: var(--wp-error);
+  color: var(--wp-error);
+}
+
+/* ---------------- Progress Stepper & Summary Strip ---------------- */
+.cci-stages li {
+  background-color: var(--wp-bg-elevated);
+  border-color: var(--wp-border-subtle);
+  color: var(--wp-text-secondary);
+}
+
+.cci-stages li.done {
+  background-color: var(--wp-success-bg);
+  border-color: var(--wp-success);
+  color: var(--wp-success);
+}
+
+.cci-stages li.active {
+  background-color: var(--wp-accent-soft);
+  border-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary);
+}
+
+.cci-summary-strip {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  color: var(--wp-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cci-summary-strip strong {
+  color: var(--wp-text-primary);
+}
+
+.cci-notices {
+  background-color: var(--wp-warning-bg);
+  border-color: var(--wp-warning);
+  color: var(--wp-text-primary);
+}
+
+/* ---------------- Responsive 7-Tab Navigation ---------------- */
+.cci-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--wp-border-subtle);
+  padding-bottom: 0.35rem;
+}
+
+.cci-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background-color: transparent;
+  color: var(--wp-text-secondary);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+.cci-tab:hover {
+  background-color: var(--wp-bg-elevated);
+  color: var(--wp-text-primary);
+}
+
+.cci-tab.active {
+  background-color: var(--wp-accent-soft);
+  color: var(--wp-accent-primary);
+  border-color: var(--wp-accent-primary);
+  font-weight: 600;
+}
+
+/* ---------------- Relationship Map & Accessible Table ---------------- */
+.cci-map-toolbar {
+  background-color: var(--wp-bg-elevated);
+  border-color: var(--wp-border-subtle);
+}
+
+.cci-graph-stage,
+.cci-graph-canvas-wrap {
+  background-color: var(--wp-bg-canvas);
+  border-color: var(--wp-border-subtle);
+}
+
+.cci-graph-stage svg text {
+  fill: var(--wp-text-primary);
+}
+
+html[data-theme="dark"] .cci-graph-stage svg text {
+  fill: var(--wp-text-primary) !important;
+}
+
+html[data-theme="dark"] .cci-graph-stage svg circle,
+html[data-theme="dark"] .cci-graph-stage svg rect.cci-node-shape {
+  stroke: var(--wp-bg-surface);
+}
+
+.cci-table {
+  color: var(--wp-text-primary);
+  border-color: var(--wp-border-subtle);
+}
+
+.cci-table th {
+  background-color: var(--wp-bg-elevated);
+  color: var(--wp-text-secondary);
+  border-bottom-color: var(--wp-border-strong);
+}
+
+.cci-table td {
+  border-bottom-color: var(--wp-divider);
+  color: var(--wp-text-primary);
+}
+
+.cci-table tr:hover td {
+  background-color: var(--wp-bg-elevated);
+}
+
+/* ---------------- Saved Drawer & Contextual Evidence Drawer ---------------- */
+.cci-saved-item {
+  background-color: var(--wp-bg-elevated);
+  border-color: var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+}
+
+.cci-saved-item.active {
+  border-color: var(--wp-accent-primary);
+  background-color: var(--wp-accent-soft);
+}
+
+.cci-drawer-backdrop {
+  z-index: 205;
+}
+
+.cci-drawer {
+  z-index: 210;
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border-left: 1px solid var(--wp-border-subtle);
+  box-shadow: var(--wp-shadow-md);
+}
+
+/* ---------------- Full-Screen Relationship Map (UI-A7) ---------------- */
+.wp-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#cci-panel-graph.wp-graph-fullscreen,
+#cci-panel-graph:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  padding: 0.75rem 1rem 0.9rem;
+  border: none;
+  border-radius: 0;
+  background-color: var(--wp-bg-canvas);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#cci-panel-graph.wp-graph-fullscreen .cci-map-stage,
+#cci-panel-graph:fullscreen .cci-map-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#cci-panel-graph.wp-graph-fullscreen .cci-graph-canvas-wrap,
+#cci-panel-graph:fullscreen .cci-graph-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#cci-panel-graph.wp-graph-fullscreen .cci-graph-svg,
+#cci-panel-graph:fullscreen .cci-graph-svg {
+  flex: 1;
+  width: 100%;
+  height: 100% !important;
+  min-height: 0;
+}
+
+#cci-panel-graph.wp-graph-fullscreen .cci-rel-table-wrap,
+#cci-panel-graph:fullscreen .cci-rel-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+body.wp-fs-lock {
+  overflow: hidden;
+}
+
+.cci-drawer-head {
+  background-color: var(--wp-bg-elevated);
+  border-bottom-color: var(--wp-border-subtle);
+}
+
+.cci-tooltip-pop {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border: 1px solid var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-md);
+}
+
+/* ---------------- Evidence & Briefing Typography ---------------- */
+.cci-panel a {
+  color: var(--wp-link);
+}
+
+.cci-panel a:hover {
+  color: var(--wp-link-hover);
+}
+
+.cci-badge,
+.cci-pill {
+  border: 1px solid var(--wp-border-subtle);
+  background-color: var(--wp-bg-elevated);
+  color: var(--wp-text-primary);
+  font-family: var(--wp-font-mono);
+}
+
+/* ---------------- Structured Human Evaluation Workspace (UI-A5) ---------------- */
+.wp-review-card {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-strong);
+  border-radius: 10px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.wp-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--wp-divider);
+}
+
+.wp-review-head h4 {
+  margin: 0;
+  font-family: var(--wp-font-serif);
+  font-size: 1.12rem;
+  color: var(--wp-text-primary);
+}
+
+.wp-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.wp-review-panel {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.wp-review-panel-title {
+  font-family: var(--wp-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--wp-accent-primary);
+  margin: 0 0 0.65rem 0;
+}
+
+.wp-review-kv {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wp-review-kv-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--wp-divider);
+}
+
+.wp-review-kv-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wp-review-kv-row dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wp-text-muted);
+}
+
+.wp-review-kv-row dd {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--wp-text-primary);
+  word-break: break-word;
+}
+
+.wp-review-unknowns {
+  background-color: var(--wp-warning-bg);
+  border: 1px solid var(--wp-warning);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.84rem;
+  color: var(--wp-text-primary);
+  margin-bottom: 0.9rem;
+}
+
+.wp-review-blind-note {
+  background-color: var(--wp-accent-soft);
+  border: 1px solid var(--wp-accent-primary);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--wp-text-primary);
+  margin-bottom: 0.9rem;
+}
+
+.wp-review-raw {
+  margin-top: 0.9rem;
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 7px;
+  padding: 0.55rem 0.75rem;
+  background-color: var(--wp-bg-elevated);
+}
+
+.wp-review-raw summary {
+  cursor: pointer;
+  font-family: var(--wp-font-mono);
+  font-size: 0.74rem;
+  color: var(--wp-text-secondary);
+}
+
+.wp-review-raw pre {
+  margin: 0.65rem 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--wp-font-mono);
+  font-size: 0.74rem;
+  color: var(--wp-text-primary);
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 6px;
+  padding: 0.65rem;
+}
+
+@media (max-width: 860px) {
+  .wp-review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cci-shell {
+    max-width: 100%;
+    overflow-x: clip;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .cci-hero-head,
+  .cci-map-toolbar,
+  .cci-toolbar-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .cci-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .cci-table-wrap,
+  #cci-rel-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}

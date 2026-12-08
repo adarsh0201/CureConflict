@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — WESTPHALIA{% endblock %}
+
+{% block content %}
+<main class="wp-auth-main">
+    <section class="wp-auth-card" aria-labelledby="wp-login-heading">
+        <div class="wp-auth-kicker">Westphalia Access</div>
+        <h1 class="wp-auth-title" id="wp-login-heading">Sign in to Westphalia</h1>
+        <p class="wp-auth-subtitle">
+            Authenticate with your assigned account to access authorized review and evaluation workspaces.
+        </p>
+
+        {% if form.errors %}
+        <div class="wp-auth-alert" role="alert">
+            {% if form.non_field_errors %}
+                {% for err in form.non_field_errors %}
+                    <div>{{ err }}</div>
+                {% endfor %}
+            {% else %}
+                <div>Please check your username and password and try again.</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if next and user.is_authenticated %}
+        <div class="wp-auth-alert" role="alert">
+            Your account ({{ user.get_username }}) does not have permission to access the requested resource.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="wp-auth-field">
+                <label for="id_username" class="wp-auth-label">Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="id_username"
+                    class="wp-auth-input"
+                    value="{{ form.username.value|default_if_none:'' }}"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    maxlength="150"
+                    required
+                    autofocus
+                >
+                {% if form.username.errors %}
+                <div class="wp-auth-alert" style="margin-top:0.4rem; margin-bottom:0;" role="alert">
+                    {{ form.username.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="wp-auth-field">
+                <label for="id_password" class="wp-auth-label">Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="id_password"
+                    class="wp-auth-input"
+                    autocomplete="current-password"
+                    required
+                >
+                {% if form.password.errors %}
+                <div class="wp-auth-alert" style="margin-top:0.4rem; margin-bottom:0;" role="alert">
+                    {{ form.password.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="wp-auth-submit" id="wp-login-submit">Sign In</button>
+        </form>
+
+        <p class="wp-auth-note">
+            Reviewer, adjudicator, and administrator permissions are assigned server-side. Public Explore, State Dossier, and read-only Conflict Investigation pages remain accessible without signing in.
+        </p>
+    </section>
+</main>
+{% endblock %}

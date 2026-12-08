@@ -39,6 +39,8 @@ services:
              gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
     ports:
       - "8000:8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-prod-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
@@ -64,6 +66,8 @@ services:
     container_name: cureconflict_celery_worker
     restart: unless-stopped
     command: celery -A config worker --loglevel=info --concurrency=2
+    volumes:
+      - hf_cache:/root/.cache/huggingface
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-prod-change-me}
       FORCE_DB: postgres
@@ -111,3 +115,4 @@ services:
 
 volumes:
   postgres_data:
+  hf_cache:

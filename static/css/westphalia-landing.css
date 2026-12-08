@@ -1,0 +1,422 @@
+/* ==========================================================================
+   WESTPHALIA — UI-A3 Cinematic Editorial Landing Page Stylesheet
+   Consumes shared --wp-* semantic design tokens from westphalia-shell.css
+   Supports Light / Dark / System themes with zero secondary theme system.
+   ========================================================================== */
+
+.wp-landing {
+  width: 100%;
+  background-color: var(--wp-bg-canvas);
+  color: var(--wp-text-primary);
+}
+
+/* ---------------- Cinematic Two-Column Editorial Hero ---------------- */
+.wp-hero {
+  width: 100%;
+  border-bottom: 1px solid var(--wp-border-subtle);
+  background-color: var(--wp-bg-canvas);
+}
+
+.wp-hero-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 40%) minmax(0, 60%);
+  align-items: stretch;
+  min-height: clamp(540px, 76vh, 840px);
+}
+
+.wp-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(2.5rem, 5vw, 4.75rem) clamp(1.75rem, 3.2vw, 3.5rem) clamp(2.5rem, 5vw, 4.75rem) clamp(1.5rem, 3.5vw, 3.75rem);
+  max-width: 640px;
+}
+
+.wp-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--wp-font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wp-accent-secondary);
+  margin-bottom: 1.1rem;
+}
+
+.wp-hero-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1.5px;
+  background-color: var(--wp-accent-secondary);
+}
+
+.wp-hero-headline {
+  font-family: var(--wp-font-serif);
+  font-size: clamp(2.5rem, 4.4vw, 4.15rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--wp-text-primary);
+  margin: 0 0 1.35rem 0;
+}
+
+.wp-hero-desc {
+  font-family: var(--wp-font-sans);
+  font-size: clamp(1.05rem, 1.35vw, 1.24rem);
+  line-height: 1.6;
+  color: var(--wp-text-secondary);
+  margin: 0 0 2.1rem 0;
+  max-width: 52ch;
+}
+
+.wp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.wp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-family: var(--wp-font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.82rem 1.55rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.wp-btn:focus-visible,
+.wp-video-ctrl:focus-visible,
+.wp-feature-link:focus-visible {
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: 2px;
+}
+
+.wp-btn-primary {
+  background-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary-fg);
+  border-color: var(--wp-accent-primary);
+}
+
+.wp-btn-primary:hover {
+  background-color: var(--wp-accent-primary-hover);
+  border-color: var(--wp-accent-primary-hover);
+  transform: translateY(-1px);
+}
+
+.wp-btn-secondary {
+  background-color: var(--wp-btn-secondary-bg);
+  color: var(--wp-text-primary);
+  border-color: var(--wp-border-strong);
+}
+
+.wp-btn-secondary:hover {
+  background-color: var(--wp-btn-secondary-hover);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Frameless Documentary Video Canvas (Hero Right) ---------------- */
+.wp-hero-media {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(540px, 76vh, 840px);
+  overflow: hidden;
+  background-color: #0b0d10;
+}
+
+.wp-hero-video,
+.wp-hero-poster-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.wp-hero-poster-fallback[hidden],
+.wp-hero-video[hidden] {
+  display: none !important;
+}
+
+.wp-video-ctrl {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  color: #f3f4f6;
+  background-color: rgba(11, 13, 16, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  opacity: 0.72;
+  backdrop-filter: blur(6px);
+  transition: opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.wp-video-ctrl:hover,
+.wp-video-ctrl:focus-visible {
+  opacity: 1;
+  background-color: rgba(11, 13, 16, 0.84);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.wp-video-ctrl svg[hidden] {
+  display: none !important;
+}
+
+/* ---------------- Five Editorial Feature Sections (01 - 05) ---------------- */
+.wp-editorial-band {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(3rem, 5vw, 5rem) clamp(1.25rem, 2.8vw, 3rem);
+}
+
+.wp-band-header {
+  max-width: 720px;
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.wp-band-eyebrow {
+  font-family: var(--wp-font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wp-accent-secondary);
+  margin-bottom: 0.65rem;
+}
+
+.wp-band-title {
+  font-family: var(--wp-font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--wp-text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.wp-band-lead {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--wp-text-secondary);
+  margin: 0;
+}
+
+.wp-feature-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--wp-border-subtle);
+}
+
+.wp-feature-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.25rem 2.25rem;
+  padding: clamp(2rem, 3.6vw, 3rem) 0;
+  border-bottom: 1px solid var(--wp-border-subtle);
+  align-items: start;
+}
+
+.wp-feature-index {
+  font-family: var(--wp-font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--wp-accent-secondary);
+  padding-top: 0.35rem;
+}
+
+.wp-feature-heading {
+  font-family: var(--wp-font-serif);
+  font-size: clamp(1.38rem, 2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--wp-text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.wp-feature-summary {
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--wp-text-secondary);
+  margin: 0 0 1.2rem 0;
+}
+
+.wp-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--wp-link);
+  text-decoration: none;
+  border-bottom: 1px solid var(--wp-border-strong);
+  padding-bottom: 0.16rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.wp-feature-link:hover {
+  color: var(--wp-link-hover);
+  border-bottom-color: var(--wp-link-hover);
+}
+
+.wp-feature-card {
+  background-color: var(--wp-card-bg);
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.wp-feature-card-label {
+  font-family: var(--wp-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wp-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.wp-capability-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.wp-capability-list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--wp-text-secondary);
+}
+
+.wp-capability-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.56em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--wp-accent-primary);
+}
+
+/* ---------------- Archival Media Provenance Disclosure ---------------- */
+.wp-provenance-band {
+  width: 100%;
+  border-top: 1px solid var(--wp-border-subtle);
+  background-color: var(--wp-bg-elevated);
+}
+
+.wp-provenance-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 2.8vw, 3rem);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--wp-text-secondary);
+}
+
+.wp-provenance-inner a {
+  color: var(--wp-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------------- Responsive Breakpoints ---------------- */
+@media (max-width: 1120px) {
+  .wp-hero-inner {
+    grid-template-columns: minmax(300px, 42%) minmax(0, 58%);
+    min-height: clamp(480px, 68vh, 720px);
+  }
+  .wp-hero-media {
+    min-height: clamp(480px, 68vh, 720px);
+  }
+  .wp-feature-row {
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 1rem 1.5rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .wp-hero-inner {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .wp-hero-copy {
+    max-width: 100%;
+    padding: 2.25rem 1.25rem 2rem;
+  }
+  .wp-hero-media {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+  .wp-feature-row {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    padding: 1.75rem 0;
+  }
+  .wp-feature-index {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .wp-hero-copy {
+    padding: 1.85rem 1rem 1.65rem;
+  }
+  .wp-hero-actions {
+    width: 100%;
+  }
+  .wp-btn {
+    width: 100%;
+  }
+  .wp-hero-media {
+    aspect-ratio: 16 / 10;
+  }
+  .wp-video-ctrl {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-btn,
+  .wp-video-ctrl,
+  .wp-feature-link {
+    transition: none !important;
+    transform: none !important;
+  }
+}

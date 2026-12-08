@@ -1,81 +1,215 @@
 {% extends "base.html" %}
 
-{% block title %}CureConflict — Understanding the Pulse of Our World{% endblock %}
+{% block title %}WESTPHALIA — Understand Power. Explain Conflict.{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/westphalia-landing.css?v=2">
+{% endblock %}
 
 {% block content %}
-<main>
-    <!-- Hero Section -->
-    <section class="landing-hero">
-        <div class="hero-eyebrow">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
-                <path d="M8 12l2.5 2.5L16 9"></path>
-            </svg>
-            Open Global Observatory
-        </div>
+<main class="wp-landing">
+    <!-- Cinematic Two-Column Editorial Hero -->
+    <section class="wp-hero" aria-labelledby="wp-hero-title">
+        <div class="wp-hero-inner">
+            <div class="wp-hero-copy">
+                <div class="wp-hero-kicker">WESTPHALIA</div>
+                <h1 class="wp-hero-headline" id="wp-hero-title">Understand Power.<br>Explain Conflict.</h1>
+                <p class="wp-hero-desc">
+                    An intelligence platform for understanding the forces shaping our world.
+                </p>
+                <div class="wp-hero-actions">
+                    <a href="/explore/" class="wp-btn wp-btn-primary" id="wp-explore-cta">
+                        Explore Westphalia
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                    <a href="#platform-overview" class="wp-btn wp-btn-secondary" id="wp-discover-btn">
+                        Discover the Platform
+                    </a>
+                </div>
+            </div>
 
-        <h1 class="hero-title">Understanding the pulse of our world through data.</h1>
+            <div class="wp-hero-media">
+                <video
+                    id="wp-hero-video"
+                    class="wp-hero-video"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    poster="/static/media/landing/westphalia-hero-poster.webp?v=1"
+                    aria-label="Westphalia documentary montage depicting international diplomacy, defence aviation, industrial manufacturing, and semiconductor research"
+                >
+                    <source src="/static/media/landing/westphalia-hero.mp4?v=1" type="video/mp4">
+                </video>
 
-        <p class="hero-subtitle">
-            Discover how nations grow, cooperate, and navigate global events. CureConflict brings together geography, economic history, climate science, and real-time world news on one calm, interactive Earth.
-        </p>
+                <img
+                    id="wp-hero-poster-fallback"
+                    class="wp-hero-poster-fallback"
+                    src="/static/media/landing/westphalia-hero-poster.webp?v=1"
+                    alt="International diplomatic summit proceedings"
+                    width="1280"
+                    height="720"
+                    hidden
+                >
 
-        <div class="hero-actions">
-            <a href="/explore/" class="nat-btn-primary" style="padding: 0.85rem 1.85rem; font-size: 1.05rem;">
-                Open Interactive Globe
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-            </a>
-            <a href="#pillars" class="nat-btn-secondary" style="padding: 0.85rem 1.65rem; font-size: 1.05rem;">
-                How It Works
-            </a>
+                <button
+                    type="button"
+                    class="wp-video-ctrl"
+                    id="wp-video-toggle"
+                    aria-pressed="false"
+                    aria-label="Pause video"
+                    title="Pause video"
+                >
+                    <svg class="wp-icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                    <svg class="wp-icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                        <polygon points="6,4 20,12 6,20"></polygon>
+                    </svg>
+                </button>
+            </div>
         </div>
     </section>
 
-    <!-- Three Pillars Section -->
-    <section id="pillars" class="pillars-section">
-        <article class="pillar-card">
-            <div class="pillar-icon icon-sage">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M2 12h20"></path>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg>
-            </div>
-            <h3>Rich Nation Context</h3>
-            <p>
-                Click any country on the 3D globe to read its story—combining REST Countries geography, World Bank economic trends, and NOAA climate patterns.
+    <!-- Five Editorial Feature Sections -->
+    <section id="platform-overview" class="wp-editorial-band" aria-labelledby="wp-platform-heading">
+        <header class="wp-band-header">
+            <div class="wp-band-eyebrow">Platform Capabilities</div>
+            <h2 class="wp-band-title" id="wp-platform-heading">Editorial clarity backed by structured intelligence workflows.</h2>
+            <p class="wp-band-lead">
+                Westphalia connects global state monitoring, curated historical boundaries, and evidence-grounded conflict investigation in one disciplined analytical environment.
             </p>
-        </article>
+        </header>
 
-        <article class="pillar-card">
-            <div class="pillar-icon icon-sand">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 20v-6M6 20V10M18 20V4"></path>
-                </svg>
-            </div>
-            <h3>Clear Stability Meter</h3>
-            <p>
-                Complex Game Theory and machine learning forecasts are translated into a simple, readable 3-month Unrest Meter so anyone can understand regional dynamics.
-            </p>
-        </article>
+        <div class="wp-feature-list">
+            <!-- 01 — UNDERSTAND THE WORLD -->
+            <article class="wp-feature-row" id="section-world-observatory">
+                <div class="wp-feature-index">01</div>
+                <div>
+                    <h3 class="wp-feature-heading">Understand the World</h3>
+                    <p class="wp-feature-summary">
+                        Explore sovereign states across an interactive 3D World Observatory. Inspect modern geographic profiles, macroeconomic context, and categorized international news streams from GDELT and RSS feeds.
+                    </p>
+                    <a href="/explore/" class="wp-feature-link">
+                        Open World Observatory &rarr;
+                    </a>
+                </div>
+                <div class="wp-feature-card">
+                    <div class="wp-feature-card-label">World Observatory</div>
+                    <ul class="wp-capability-list">
+                        <li>Interactive 3D globe with instant country search and quick navigation.</li>
+                        <li>Modern state profiles pairing geography with World Bank economic series.</li>
+                        <li>Categorized live international news feeds across diplomacy, politics, and economy.</li>
+                    </ul>
+                </div>
+            </article>
 
-        <article class="pillar-card">
-            <div class="pillar-icon icon-soil">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-                    <path d="M18 14h-8"></path>
-                    <path d="M15 18h-5"></path>
-                    <path d="M10 6h8v4h-8V6Z"></path>
-                </svg>
-            </div>
-            <h3>Curated Live News</h3>
-            <p>
-                Read verified international headlines from GDELT and global news feeds, automatically sorted into Politics, Diplomacy, Economy, and Science.
-            </p>
-        </article>
+            <!-- 02 — INVESTIGATE CONFLICTS -->
+            <article class="wp-feature-row" id="section-conflict-investigation">
+                <div class="wp-feature-index">02</div>
+                <div>
+                    <h3 class="wp-feature-heading">Investigate Conflicts</h3>
+                    <p class="wp-feature-summary">
+                        Launch bounded, multi-step investigations using the AI Conflict Investigation Agent. Select two to ten starting countries to retrieve relevant evidence, discover additional actors, map documented relationships, and generate traceable conflict reports.
+                    </p>
+                    <a href="/conflict-corridor/" class="wp-feature-link">
+                        Open Conflict Investigation &rarr;
+                    </a>
+                </div>
+                <div class="wp-feature-card">
+                    <div class="wp-feature-card-label">Conflict Investigation Agent</div>
+                    <ul class="wp-capability-list">
+                        <li>Starting-country selection (2 to 10 countries) with configurable depth and date scope.</li>
+                        <li>Hybrid keyword and semantic evidence retrieval across internal and configured external providers.</li>
+                        <li>Dynamic actor discovery, relationship analysis, structured reports, and transparent Research Activity logs.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- 03 — TRACE HISTORICAL CHANGE -->
+            <article class="wp-feature-row" id="section-state-dossier">
+                <div class="wp-feature-index">03</div>
+                <div>
+                    <h3 class="wp-feature-heading">Trace Historical Change</h3>
+                    <p class="wp-feature-summary">
+                        Examine how states and borders evolved over centuries in the State Dossier. Navigate curated historical boundaries, canonical historical entities, documented historical events, and political lineage kept strictly separate from modern reporting.
+                    </p>
+                    <a href="/explore/?view=dossier" class="wp-feature-link">
+                        Open State Dossier &rarr;
+                    </a>
+                </div>
+                <div class="wp-feature-card">
+                    <div class="wp-feature-card-label">State Dossier</div>
+                    <ul class="wp-capability-list">
+                        <li>Historical territorial evolution rendered over curated vector-tile boundary snapshots.</li>
+                        <li>Canonical historical entities, aliases, and CShapes crosswalk inspection.</li>
+                        <li>Documented historical events, political lineage graphs, and period-comparison tools.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- 04 — EXAMINE THE EVIDENCE -->
+            <article class="wp-feature-row" id="section-evidence-provenance">
+                <div class="wp-feature-index">04</div>
+                <div>
+                    <h3 class="wp-feature-heading">Examine the Evidence</h3>
+                    <p class="wp-feature-summary">
+                        Every investigative finding is linked back to its underlying source excerpts. Westphalia extracts atomic claims, distinguishes supporting and contradicting sources, tracks syndication and source independence, and surfaces disputed or insufficiently supported claims explicitly.
+                    </p>
+                    <a href="/conflict-corridor/" class="wp-feature-link">
+                        Inspect Evidence Workflows &rarr;
+                    </a>
+                </div>
+                <div class="wp-feature-card">
+                    <div class="wp-feature-card-label">Evidence Provenance &amp; Verification</div>
+                    <ul class="wp-capability-list">
+                        <li>Traceable evidence provenance with original source URLs, publishers, and timestamps.</li>
+                        <li>Supporting vs. contradicting stance classification and source-independence clustering.</li>
+                        <li>Explicit qualitative tiers for disputed, alleged, and insufficiently supported claims.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- 05 — EXPLORE RELATIONSHIPS -->
+            <article class="wp-feature-row" id="section-relationship-graph">
+                <div class="wp-feature-index">05</div>
+                <div>
+                    <h3 class="wp-feature-heading">Explore Relationships</h3>
+                    <p class="wp-feature-summary">
+                        Inspect documented diplomatic, military, economic, and institutional connections in an interactive relationship graph. Filter by connection category, inspect underlying evidence in the contextual drawer, or switch to an accessible structured table view.
+                    </p>
+                    <a href="/conflict-corridor/" class="wp-feature-link">
+                        Explore Relationship Map &rarr;
+                    </a>
+                </div>
+                <div class="wp-feature-card">
+                    <div class="wp-feature-card-label">Interactive Relationship Graph</div>
+                    <ul class="wp-capability-list">
+                        <li>Directed actor-to-actor relationship maps with smart network, grouped, and circular layouts.</li>
+                        <li>Contextual evidence drawer linking every node and edge back to source records.</li>
+                        <li>Accessible tabular view preserving verification status, temporal bounds, and dispute notes.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
     </section>
+
+    <!-- Discreet Media Credits & Licence Attribution -->
+    <aside class="wp-provenance-band" id="media-credits" aria-label="Media Credits">
+        <div class="wp-provenance-inner">
+            <strong>Media Credits:</strong>
+            Hero montage excerpts combine separate documented public events from Public Domain archives (Radio Television Malacañang / Philippine Government, U.S. Air Force / DVIDS, U.S. Navy, NASA Scientific Visualization Studio) and Creative Commons Attribution works (Office of the Prime Minister of Greece, CC BY 3.0; Cabinet Public Affairs Office of Japan, CC BY 4.0; Office of the Prime Minister of India, CC BY 3.0; Automotive garage, CC BY 4.0; IBM Research, CC BY 3.0) via Wikimedia Commons. No endorsement is implied.
+            <a href="/static/media/landing/video_assets_manifest.json" target="_blank" rel="noopener noreferrer">Source &amp; licence manifest</a>.
+        </div>
+    </aside>
 </main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/westphalia-landing.js?v=2"></script>
 {% endblock %}

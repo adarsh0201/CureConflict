@@ -5,6 +5,7 @@ from django.db import IntegrityError
 from django.test import Client, SimpleTestCase
 from django.utils import timezone
 
+from entities.models import Territory, TerritoryPair
 from prediction.models import ForecastEvaluationRun, ForecastModelVersion, ModelLifecycleAudit
 from prediction.pipeline import EXPECTED_FEATURE_SCHEMA, validate_and_prepare_training_run
 from prediction.promotion import evaluate_promotion_readiness
@@ -103,15 +104,24 @@ class Phase93AForecastingInfrastructureTests(SimpleTestCase):
         self.assertEqual(res_sch["status"], "SCHEMA_MISMATCH")
         self.assertFalse(res_sch["ready"])
 
-        # 4. Real territory & pair fail eligibility gate -> INSUFFICIENT_DATA
-        res_usa = validate_and_prepare_training_run(target_type="territory", identifier="USA")
-        self.assertEqual(res_usa["status"], "INSUFFICIENT_DATA")
-        self.assertFalse(res_usa["ready"])
-        self.assertGreater(len(res_usa["reasons"]), 0)
+        # 4. Controlled <30d territory & pair fail eligibility gate -> INSUFFICIENT_DATA
+        Territory.objects.filter(iso3__in=["ZZ4", "ZZ5"]).delete()
+        t_a = Territory.objects.create(iso3="ZZ4", iso2="Z4", name="Testland Gate A", region="Test")
+        t_b = Territory.objects.create(iso3="ZZ5", iso2="Z5", name="Testland Gate B", region="Test")
+        pair = TerritoryPair.objects.create(territory_a=t_a, territory_b=t_b)
+        try:
+            res_t = validate_and_prepare_training_run(target_type="territory", identifier="ZZ4")
+            self.assertEqual(res_t["status"], "INSUFFICIENT_DATA")
+            self.assertFalse(res_t["ready"])
+            self.assertGreater(len(res_t["reasons"]), 0)
 
-        res_pair = validate_and_prepare_training_run(target_type="territory_pair", identifier="ISR-PSE")
-        self.assertEqual(res_pair["status"], "INSUFFICIENT_DATA")
-        self.assertFalse(res_pair["ready"])
+            res_pair = validate_and_prepare_training_run(target_type="territory_pair", identifier="ZZ4-ZZ5")
+            self.assertEqual(res_pair["status"], "INSUFFICIENT_DATA")
+            self.assertFalse(res_pair["ready"])
+        finally:
+            pair.delete()
+            t_b.delete()
+            t_a.delete()
 
     def test_promotion_rejection_and_manual_approval_requirement(self):
         mv = register_model_version(

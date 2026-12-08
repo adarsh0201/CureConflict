@@ -1,57 +1,191 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-theme-preference="system">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CureConflict — Understanding Our World Through Data{% endblock %}</title>
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="{% block meta_description %}WESTPHALIA — Understand Power. Explain Conflict. Geopolitical intelligence, historical territorial lineage, and evidence-grounded conflict investigation.{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B365D'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='19' font-weight='700' fill='%23F7F6F2'%3EW%3C/text%3E%3C/svg%3E">
+    <title>{% block title %}WESTPHALIA — Understand Power. Explain Conflict.{% endblock %}</title>
 
-    <!-- Google Fonts: Fraunces (Editorial Serif) & Inter (Clean Sans) -->
+    <!-- Early Zero-FOUC Theme Initialization (Light / Dark / System) -->
+    <script>
+        (function () {
+            var mode = "system";
+            try {
+                var saved = window.localStorage.getItem("westphalia_theme");
+                if (saved === "light" || saved === "dark" || saved === "system") {
+                    mode = saved;
+                }
+            } catch (e) {}
+            var effective = mode;
+            if (mode === "system") {
+                effective = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+                    ? "dark"
+                    : "light";
+            }
+            document.documentElement.setAttribute("data-theme", effective);
+            document.documentElement.setAttribute("data-theme-preference", mode);
+        })();
+    </script>
+
+    <!-- Google Fonts: Fraunces (Editorial Serif) & Inter (Analytical Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- Natural Earth Light Theme CSS -->
+    <!-- Base Page Styles & Shared Westphalia Design Token Shell -->
     <link rel="stylesheet" href="/static/css/natural-theme.css?v=33">
+    <link rel="stylesheet" href="/static/css/westphalia-shell.css?v=2">
     {% block extra_head %}{% endblock %}
 </head>
 
 <body class="natural-theme">
-    <!-- Top Navigation -->
-    <header class="nat-nav">
-        <a href="/" class="nat-brand">
-            <div class="nat-logo-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-                    <path d="M2 12h20"></path>
-                </svg>
+    <a href="#wp-main-content" class="wp-skip-link">Skip to main content</a>
+
+    <!-- Unified Responsive Westphalia Global Navigation -->
+    <header class="wp-header">
+        <div class="wp-nav-inner">
+            <a href="/" class="wp-brand" aria-label="WESTPHALIA Home">
+                <span class="wp-wordmark">WESTPHALIA</span>
+                <span class="wp-tagline-mini">Understand Power. Explain Conflict.</span>
+            </a>
+
+            <nav class="wp-nav-links" aria-label="Primary navigation">
+                <a href="/" class="wp-nav-link {% if request.path == '/' %}active{% endif %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
+                {% if request.path == '/explore/' or request.path == '/dashboard/' %}
+                <button type="button" class="wp-nav-link active" id="nav-tab-globe" data-view="globe">World Observatory</button>
+                <button type="button" class="wp-nav-link" id="nav-tab-dossier" data-view="dossier">State Dossier</button>
+                {% else %}
+                <a href="/explore/" class="wp-nav-link">World Observatory</a>
+                <a href="/explore/?view=dossier" class="wp-nav-link">State Dossier</a>
+                {% endif %}
+                <a href="/conflict-corridor/" class="wp-nav-link {% if request.path == '/conflict-corridor/' %}active{% endif %}" {% if request.path == '/conflict-corridor/' %}aria-current="page"{% endif %}>Conflict Investigation</a>
+                {% if wp_can_access_human_review %}
+                <a href="/conflict-corridor/#review" class="wp-nav-link" id="wp-nav-human-eval">Human Evaluation</a>
+                {% endif %}
+            </nav>
+
+            <div class="wp-nav-right">
+                <div class="wp-nav-utilities">
+                    <div class="wp-theme-switcher" role="group" aria-label="Appearance theme">
+                        <button type="button" class="wp-theme-btn" data-wp-theme-mode="light" aria-pressed="false" aria-label="Light theme">Light</button>
+                        <button type="button" class="wp-theme-btn" data-wp-theme-mode="dark" aria-pressed="false" aria-label="Dark theme">Dark</button>
+                        <button type="button" class="wp-theme-btn" data-wp-theme-mode="system" aria-pressed="true" aria-label="System theme">System</button>
+                    </div>
+
+                    <div class="wp-account-group">
+                        {% if user.is_authenticated %}
+                        <span class="wp-user-pill" title="{{ user.get_username }}">{{ user.get_username }}</span>
+                        {% if wp_review_role %}
+                        <span class="wp-role-badge" title="Assigned evaluation role">{{ wp_review_role }}</span>
+                        {% endif %}
+                        <form method="post" action="{% url 'logout' %}" class="wp-logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="wp-account-btn">Sign Out</button>
+                        </form>
+                        {% else %}
+                            {% if request.path == '/accounts/login/' %}
+                            <a href="{% url 'login' %}" class="wp-account-btn active" aria-current="page">Sign In</a>
+                            {% else %}
+                            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="wp-account-btn wp-account-btn-primary">Sign In</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="wp-menu-toggle"
+                    id="wp-menu-toggle"
+                    aria-expanded="false"
+                    aria-controls="wp-mobile-menu"
+                    aria-label="Toggle navigation menu"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
-            <span class="nat-brand-title">CureConflict</span>
-        </a>
+        </div>
 
-        <nav class="nat-nav-links">
-            <a href="/" class="nat-nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
-            {% if request.path == '/explore/' or request.path == '/dashboard/' %}
-            <button type="button" class="nat-nav-link nat-nav-btn active" id="nav-tab-globe" data-view="globe">Globe Explorer</button>
-            <button type="button" class="nat-nav-link nat-nav-btn" id="nav-tab-dossier" data-view="dossier">State Dossier</button>
-            {% else %}
-            <a href="/explore/" class="nat-nav-link">Globe Explorer</a>
-            <a href="/explore/?view=dossier" class="nat-nav-link">State Dossier</a>
-            {% endif %}
-            <a href="/api/" target="_blank" class="nat-nav-link">Open API</a>
-        </nav>
+        <!-- Expandable Mobile Navigation Drawer -->
+        <div class="wp-mobile-drawer" id="wp-mobile-menu" hidden>
+            <nav class="wp-mobile-links" aria-label="Mobile navigation">
+                <a href="/" class="wp-nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+                {% if request.path == '/explore/' or request.path == '/dashboard/' %}
+                <button type="button" class="wp-nav-link active" data-wp-proxy-target="nav-tab-globe">World Observatory</button>
+                <button type="button" class="wp-nav-link" data-wp-proxy-target="nav-tab-dossier">State Dossier</button>
+                {% else %}
+                <a href="/explore/" class="wp-nav-link">World Observatory</a>
+                <a href="/explore/?view=dossier" class="wp-nav-link">State Dossier</a>
+                {% endif %}
+                <a href="/conflict-corridor/" class="wp-nav-link {% if request.path == '/conflict-corridor/' %}active{% endif %}">Conflict Investigation</a>
+                {% if wp_can_access_human_review %}
+                <a href="/conflict-corridor/#review" class="wp-nav-link">Human Evaluation</a>
+                {% endif %}
+            </nav>
 
-        <div>
-            <a href="/explore/" class="nat-btn-primary">Explore the Globe</a>
+            <div class="wp-mobile-meta">
+                <div class="wp-theme-switcher" role="group" aria-label="Mobile appearance theme">
+                    <button type="button" class="wp-theme-btn" data-wp-theme-mode="light" aria-pressed="false" aria-label="Light theme">Light</button>
+                    <button type="button" class="wp-theme-btn" data-wp-theme-mode="dark" aria-pressed="false" aria-label="Dark theme">Dark</button>
+                    <button type="button" class="wp-theme-btn" data-wp-theme-mode="system" aria-pressed="true" aria-label="System theme">System</button>
+                </div>
+
+                <div class="wp-account-group">
+                    {% if user.is_authenticated %}
+                    <span class="wp-user-pill">{{ user.get_username }}</span>
+                    {% if wp_review_role %}
+                    <span class="wp-role-badge">{{ wp_review_role }}</span>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}" class="wp-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="wp-account-btn">Sign Out</button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="wp-account-btn wp-account-btn-primary">Sign In</a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </header>
 
+    <div id="wp-main-content" tabindex="-1" style="outline:none;"></div>
     {% block content %}{% endblock %}
 
+    <!-- Restrained Editorial Footer -->
+    <footer class="wp-footer">
+        <div class="wp-footer-inner">
+            <div class="wp-footer-brand">
+                <div class="wp-footer-wordmark">WESTPHALIA</div>
+                <div class="wp-footer-mission">Understand Power. Explain Conflict.</div>
+                <p class="wp-footer-desc">
+                    Geopolitical intelligence and historical observatory uniting territorial lineage, global event monitoring, and evidence-grounded conflict investigation.
+                </p>
+            </div>
+            <nav class="wp-footer-nav" aria-label="Footer navigation">
+                <a href="/" class="wp-footer-link">Home</a>
+                <a href="/explore/" class="wp-footer-link">World Observatory</a>
+                <a href="/explore/?view=dossier" class="wp-footer-link">State Dossier</a>
+                <a href="/conflict-corridor/" class="wp-footer-link">Conflict Investigation</a>
+                {% if wp_can_access_human_review %}
+                <a href="/conflict-corridor/#review" class="wp-footer-link">Human Evaluation</a>
+                {% endif %}
+                <a href="/api/" class="wp-footer-link">API Reference</a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'login' %}" class="wp-footer-link">Sign In</a>
+                {% endif %}
+            </nav>
+        </div>
+    </footer>
+
+    <script src="/static/js/westphalia-shell.js?v=1"></script>
     {% block extra_js %}{% endblock %}
 </body>
 

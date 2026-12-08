@@ -1,13 +1,72 @@
 /**
- * CureConflict Interactive Globe & Nation Dashboard Controller
- * Choropleth GDP-per-capita 3D Globe + Nation Profile, Unrest Meter & Live News.
+ * WESTPHALIA World Observatory & State Dossier Controller
+ * Deterministic 3D Globe + Nation Profile, Editorial Live News & Historical State Dossier.
  */
-import { scaleSequentialSqrt } from "https://esm.sh/d3-scale";
-import { interpolateYlOrRd } from "https://esm.sh/d3-scale-chromatic";
-
 document.addEventListener("DOMContentLoaded", () => {
-    const colorScale = scaleSequentialSqrt(interpolateYlOrRd);
-    const getVal = feat => (feat.properties.GDP_MD_EST || feat.properties.GDP_MD || 0) / Math.max(1e5, feat.properties.POP_EST || 1e5);
+    // Deterministic, colour-vision-accessible 12-colour cartographic palettes (display choice only)
+    const GLOBE_PALETTE_LIGHT = [
+        "#4E79A7", "#D97B48", "#59A14F", "#B07AA1",
+        "#3E8E8A", "#C79A3B", "#8C5A4C", "#6B8E5E",
+        "#C85A53", "#5A6E8C", "#A68A5B", "#7A6A9B",
+    ];
+    const GLOBE_PALETTE_DARK = [
+        "#3B6EA5", "#B86238", "#3F8254", "#8E5E82",
+        "#2F7B78", "#A67E2E", "#7A4C3E", "#527A4E",
+        "#A84642", "#4B5F82", "#8A7146", "#66568A",
+    ];
+
+    // Deterministic neighbour-separated indices across major regions (South Asia, East Asia,
+    // Europe, Middle East, Africa, North America, South America) — purely visual, non-political.
+    const COUNTRY_COLOR_INDEX = {
+        // South Asia
+        IND: 0, PAK: 1, CHN: 5, BGD: 2, NPL: 3, LKA: 4, AFG: 6, MMR: 8, BTN: 7,
+        // East & Southeast Asia
+        JPN: 0, KOR: 1, PRK: 8, MNG: 2, TWN: 4, VNM: 3, THA: 6, IDN: 7, PHL: 9, MYS: 10,
+        // Europe
+        FRA: 0, DEU: 1, POL: 2, UKR: 4, ITA: 3, ESP: 5, GBR: 6, ROU: 7, RUS: 9,
+        BLR: 8, SWE: 10, NOR: 0, FIN: 1, TUR: 11, GRC: 4, AUT: 11, CHE: 8, NLD: 9, BEL: 5,
+        // Middle East
+        IRN: 0, IRQ: 2, SYR: 3, SAU: 5, ISR: 4, EGY: 1, JOR: 6, YEM: 8, ARE: 9, OMN: 10,
+        // Africa
+        SDN: 0, ETH: 2, KEN: 4, NGA: 1, ZAF: 0, COD: 3, DZA: 5, MAR: 6, LBY: 7,
+        TZA: 8, AGO: 9, NAM: 10, BWA: 2, ZWE: 11, SOM: 6, TCD: 8, NER: 9, MLI: 10,
+        // North America
+        USA: 0, CAN: 2, MEX: 1, CUB: 4, GTM: 3,
+        // South America
+        BRA: 2, ARG: 0, COL: 1, PER: 3, VEN: 4, CHL: 5, BOL: 6, ECU: 7, PRY: 8, URY: 9,
+    };
+
+    function getCountryColorSlot(feat) {
+        const props = (feat && feat.properties) || {};
+        const iso3 = (props.ISO_A3 && props.ISO_A3 !== "-99" ? props.ISO_A3 : (props.ADM0_A3 || "")).toUpperCase();
+        if (iso3 && Object.prototype.hasOwnProperty.call(COUNTRY_COLOR_INDEX, iso3)) {
+            return COUNTRY_COLOR_INDEX[iso3];
+        }
+        const key = iso3 || String(props.ADMIN || props.NAME || "UNK");
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+            hash ^= key.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return Math.abs(hash) % GLOBE_PALETTE_LIGHT.length;
+    }
+
+    function getCountryFillColor(feat, isDark, isHighlighted) {
+        if (isHighlighted) {
+            return isDark ? "#6897D4" : "#1B365D";
+        }
+        const slot = getCountryColorSlot(feat);
+        return (isDark ? GLOBE_PALETTE_DARK : GLOBE_PALETTE_LIGHT)[slot];
+    }
+
+    function escapeHtml(str) {
+        return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     const state = {
         globe: null,
@@ -16,7 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedCountry: null,
         hoveredCountry: null,
         newsMode: "country", // 'country' or 'global'
-        unrestCache: {},
         cachedRiskScores: [],
         cachedMatrices: [],
         cachedEvents: []
@@ -28,25 +86,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const tooltipEl = document.getElementById("globe-hover-tooltip");
 
-    function getUnrestColor(score) {
-        if (score <= 30) return "#8FBC8F";
-        if (score <= 60) return "#EEDC82";
-        if (score <= 85) return "#E2725B";
-        return "#CB4154";
-    }
-
-    function renderHoverTooltip(name, scoreData) {
+    function renderHoverTooltip(name, iso3 = "", region = "") {
         if (!tooltipEl) return;
-        const score = scoreData && typeof scoreData.unrest_score === "number" ? scoreData.unrest_score : null;
-        const dotColor = score !== null ? getUnrestColor(score) : "#948e82";
-        const scoreLabel = score !== null ? `Unrest: ${score}/100` : "Unrest: ...";
-
+        const meta = [iso3, region].filter(Boolean).join(" · ");
         tooltipEl.innerHTML = `
-            <span class="tooltip-country-name">${name}</span>
-            <span class="tooltip-unrest-pill">
-                <span class="tooltip-dot" style="background-color:${dotColor};"></span>
-                <span>${scoreLabel}</span>
-            </span>
+            <span class="tooltip-country-name">${escapeHtml(name)}</span>
+            ${meta ? `<span class="tooltip-country-meta">${escapeHtml(meta)}</span>` : ""}
         `;
         tooltipEl.classList.add("visible");
         tooltipEl.setAttribute("aria-hidden", "false");
@@ -71,20 +116,43 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
+        function getEffectiveTheme() {
+            return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        }
+
+        function applyGlobeTheme(worldInst, theme) {
+            if (!worldInst) return;
+            const isDark = theme === "dark";
+            worldInst
+                .globeImageUrl(
+                    isDark
+                        ? "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg"
+                        : "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg"
+                )
+                .backgroundImageUrl(
+                    isDark
+                        ? "//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png"
+                        : null
+                )
+                .backgroundColor(isDark ? "#0B0D10" : "rgba(0,0,0,0)")
+                .atmosphereColor(isDark ? "#6897D4" : "#1B365D")
+                .polygonCapColor(d => getCountryFillColor(d, isDark, d === state.hoveredCountry || d === state.selectedCountry))
+                .polygonSideColor(() => (isDark ? "rgba(104, 151, 212, 0.22)" : "rgba(27, 54, 93, 0.22)"))
+                .polygonStrokeColor(() => (isDark ? "rgba(243, 244, 246, 0.52)" : "rgba(20, 22, 25, 0.72)"));
+        }
+
         const world = Globe()(container)
-            .globeImageUrl("//cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")
-            .backgroundImageUrl("//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png")
             .lineHoverPrecision(0)
-            .polygonAltitude(0.06)
-            .polygonCapColor(feat => feat === state.selectedCountry ? "steelblue" : colorScale(getVal(feat)))
-            .polygonSideColor(() => "rgba(0, 100, 0, 0.15)")
-            .polygonStrokeColor(() => "#111")
+            .polygonAltitude(0.055)
+            .polygonCapColor(feat => getCountryFillColor(feat, getEffectiveTheme() === "dark", feat === state.selectedCountry))
+            .polygonSideColor(() => "rgba(27, 54, 93, 0.22)")
             .polygonLabel(() => "")
             .onPolygonHover(hoverD => {
                 state.hoveredCountry = hoverD;
+                const isDark = getEffectiveTheme() === "dark";
                 world
-                    .polygonAltitude(d => d === hoverD || d === state.selectedCountry ? 0.12 : 0.06)
-                    .polygonCapColor(d => d === hoverD || d === state.selectedCountry ? "steelblue" : colorScale(getVal(d)));
+                    .polygonAltitude(d => d === hoverD || d === state.selectedCountry ? 0.11 : 0.055)
+                    .polygonCapColor(d => getCountryFillColor(d, isDark, d === hoverD || d === state.selectedCountry));
 
                 if (!hoverD) {
                     if (tooltipEl) {
@@ -96,24 +164,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const props = hoverD.properties || {};
                 const name = props.ADMIN || props.NAME || "Unknown";
-                const iso3 = props.ISO_A3 !== "-99" ? props.ISO_A3 : (props.ADM0_A3 || name);
-
-                if (state.unrestCache[iso3]) {
-                    renderHoverTooltip(name, state.unrestCache[iso3]);
-                } else {
-                    renderHoverTooltip(name, null);
-                    fetch(`/api/unrest-score/${encodeURIComponent(iso3)}/`)
-                        .then(r => r.ok ? r.json() : null)
-                        .then(data => {
-                            if (data) {
-                                state.unrestCache[iso3] = data;
-                                if (state.hoveredCountry === hoverD) {
-                                    renderHoverTooltip(name, data);
-                                }
-                            }
-                        })
-                        .catch(() => { });
-                }
+                const iso3 = props.ISO_A3 !== "-99" ? props.ISO_A3 : (props.ADM0_A3 || "");
+                const region = props.SUBREGION || props.CONTINENT || "";
+                renderHoverTooltip(name, iso3, region);
             })
             .polygonsTransitionDuration(300)
             .onPolygonClick(feat => {
@@ -166,12 +219,15 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(() => fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson").then(r => r.json()))
             .then(countries => {
                 const filtered = (countries.features || []).filter(d => d.properties.ISO_A2 !== "AQ");
-                const maxVal = Math.max(...filtered.map(getVal));
-                colorScale.domain([0, maxVal]);
-
                 state.countriesGeo = filtered;
                 world.polygonsData(filtered);
             });
+
+        applyGlobeTheme(world, getEffectiveTheme());
+        window.addEventListener("westphalia:themechange", (ev) => {
+            const eff = (ev && ev.detail && ev.detail.effective) || getEffectiveTheme();
+            applyGlobeTheme(state.globe, eff);
+        });
 
         state.globe = world;
     }
@@ -244,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
         drawer.setAttribute("aria-hidden", "false");
 
         loadNationProfile(nation.iso3, nation.name);
-        loadUnrestMeter(nation.iso3, nation.name);
+        loadCountryUnrestScore(nation.iso3, nation.name);
         loadLiveNews(nation.iso3, nation.name);
     }
 
@@ -276,9 +332,9 @@ document.addEventListener("DOMContentLoaded", () => {
         drawer.classList.add("open");
         drawer.setAttribute("aria-hidden", "false");
 
-        // Load all 3 tabs concurrently
+        // Load Nation Profile, Unrest Score & Live News concurrently
         loadNationProfile(iso3, name);
-        loadUnrestMeter(iso3, name);
+        loadCountryUnrestScore(iso3, name);
         loadLiveNews(iso3, name);
     }
 
@@ -330,7 +386,13 @@ document.addEventListener("DOMContentLoaded", () => {
             // 1. GEOGRAPHY & BORDERS
             document.getElementById("profile-timezone").textContent = data.time_zone || "Data Unavailable";
             document.getElementById("profile-neighbors").textContent = data.neighbors_text || "Data Unavailable";
-            document.getElementById("profile-states").textContent = data.total_states || "Data Unavailable";
+            const statesEl = document.getElementById("profile-states");
+            if (statesEl) {
+                const rawStates = data.total_states;
+                const isMissing = !rawStates || /^(data unavailable|unavailable|n\/a|unknown|-|—)$/i.test(String(rawStates).trim());
+                statesEl.textContent = isMissing ? "Not reported by source" : String(rawStates);
+                statesEl.classList.toggle("stat-value-muted", isMissing);
+            }
 
             // 2. CULTURE & GOVERNANCE
             document.getElementById("profile-population").textContent = data.population || "Data Unavailable";
@@ -378,9 +440,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateForecastBar("econ-inflation-pct", "econ-inflation-bar", econ.inflation_spike_risk);
             updateForecastBar("econ-food-pct", "econ-food-bar", econ.food_shortage_risk);
 
-            // Update Unrest Meter directly from hybrid Neo4j + PostgreSQL payload
-            renderUnrestMeter(data, data.name || countryName);
-
             // Store active country name for news toggle and trigger Live News fetch
             state.activeCountryName = data.name || countryName;
             fetchNews(state.activeCountryName);
@@ -402,147 +461,122 @@ document.addEventListener("DOMContentLoaded", () => {
         return updateNationProfile(name, iso3);
     }
 
-    // 4. Feature B: Conflict & Unrest Meter (Hybrid Neo4j 60% + PostgreSQL 30-Day GDELT 40%)
-    function renderUnrestMeter(data, name) {
-        const arc = document.getElementById("gauge-arc");
-        const scoreEl = document.getElementById("unrest-percent");
-        const badge = document.getElementById("unrest-badge");
-        const summary = document.getElementById("unrest-summary");
-        const driversEl = document.getElementById("unrest-drivers");
-        const totalLen = 282.74;
+    // 4. Audited, Evidence-Transparent Unrest Score (Country Profile Only)
+    function renderCountryUnrestScore(data, countryName) {
+        const bodyEl = document.getElementById("wp-unrest-body");
+        const tierEl = document.getElementById("wp-unrest-tier");
+        if (!bodyEl || !tierEl) return;
 
-        if (!data || typeof data.unrest_score !== "number") return;
+        const renderUnavailable = (reason) => {
+            tierEl.textContent = "Unavailable";
+            tierEl.className = "wp-unrest-tier-badge";
+            bodyEl.innerHTML = `
+                <p class="wp-unrest-unavailable"><strong>Unrest Score unavailable</strong></p>
+                <p class="wp-unrest-reason">${escapeHtml(reason)}</p>
+            `;
+        };
 
-        const score = Math.max(0, Math.min(100, Math.round(data.unrest_score)));
-        const offset = totalLen - (totalLen * (score / 100));
-
-        let gaugeColor = "#8FBC8F";
-        let badgeText = "Calm Outlook";
-        let badgeBg = "#e7efe9";
-        let badgeFg = "#3b5743";
-
-        if (score <= 30) {
-            gaugeColor = "#8FBC8F";
-            badgeText = "Calm Outlook";
-            badgeBg = "#e7efe9";
-            badgeFg = "#3b5743";
-        } else if (score <= 60) {
-            gaugeColor = "#EEDC82";
-            badgeText = "Moderate / Watchful";
-            badgeBg = "#f9f1e2";
-            badgeFg = "#8a6820";
-        } else if (score <= 85) {
-            gaugeColor = "#E2725B";
-            badgeText = "Elevated Tension";
-            badgeBg = "#f6ebe6";
-            badgeFg = "#9c4330";
-        } else {
-            gaugeColor = "#CB4154";
-            badgeText = "High Unrest";
-            badgeBg = "#fae8eb";
-            badgeFg = "#992b3b";
+        if (!data || typeof data !== "object") {
+            renderUnavailable("Unable to retrieve unrest activity records for this country right now.");
+            return;
         }
 
-        requestAnimationFrame(() => {
-            if (arc) {
-                arc.style.stroke = gaugeColor;
-                arc.style.strokeDashoffset = offset;
-            }
-        });
-
-        if (scoreEl) scoreEl.textContent = `${score}`;
-        if (badge) {
-            badge.textContent = badgeText;
-            badge.style.backgroundColor = badgeBg;
-            badge.style.color = badgeFg;
-        }
-
-        const sig = data.signals || {};
-        const neo4jScore = sig.neo4j_structural_score ?? 0;
+        const sig = data.signals || data.components || {};
+        const quality = String(data.data_quality || "").toLowerCase();
+        const rawScore = data.unrest_score;
+        const gdeltCount = Number(sig.gdelt_30d_event_count || 0);
+        const procCount = Number(sig.processed_event_30d_count || 0);
         const neo4jHasData = Boolean(sig.neo4j_has_data);
-        const gdeltAvg = sig.gdelt_30d_goldstein_avg;
-        const gdeltCount = sig.gdelt_30d_event_count ?? 0;
-        const gdeltNorm = typeof sig.gdelt_30d_normalized_score === "number"
-            ? sig.gdelt_30d_normalized_score
-            : (typeof sig.fallback_prior_score === "number" ? sig.fallback_prior_score : 0);
-        const quality = data.data_quality || "available";
-        const confidence = data.confidence || "medium";
-        const wStructPct = Math.round((sig.neo4j_weight ?? 0.6) * 100);
-        const wEventPct = Math.round((sig.gdelt_weight ?? 0.4) * 100);
 
-        if (summary) {
-            const qualityLabel = quality.replace(/_/g, " ");
-            summary.textContent = `${name}: ${score}/100 (${qualityLabel}, confidence: ${confidence}) • ${gdeltCount.toLocaleString()} deduplicated 30-day GDELT events.`;
+        // Strict honesty guard: never present synthetic regional fallbacks or invalid numbers as live scores
+        if (
+            quality === "insufficient_observations" ||
+            typeof rawScore !== "number" ||
+            Number.isNaN(rawScore) ||
+            rawScore < 0 ||
+            rawScore > 100 ||
+            (gdeltCount === 0 && procCount === 0 && !neo4jHasData)
+        ) {
+            renderUnavailable(
+                `Insufficient observed event coverage for ${countryName || "this country"} over the rolling ${Number(data.observation_window_days || 30)}-day window and no structural Neo4j baseline. Westphalia does not substitute zero or synthetic priors as a live score.`
+            );
+            return;
         }
 
-        const rows = [
-            {
-                label: `Neo4j Structural Friction (${wStructPct}%)`,
-                pct: neo4jHasData ? neo4jScore : 0,
-                raw: neo4jHasData ? `${neo4jScore}/100` : "No Neo4j record",
-                tooltip: "Historical war, water/chokepoint, and infrastructure friction from Neo4j (provisional weight)."
-            },
-            {
-                label: `GDELT 30-Day Goldstein (${wEventPct}%)`,
-                pct: gdeltCount > 0 ? gdeltNorm : 0,
-                raw: gdeltCount > 0 && gdeltAvg !== null ? `GS: ${Number(gdeltAvg).toFixed(2)} (${gdeltCount} events)` : "Insufficient (0 events)",
-                tooltip: "Rolling 30-day deduplicated GDELT Goldstein intensity."
+        const score = Math.round(rawScore);
+        let tierLabel = "Low Activity";
+        let tierClass = "tier-low";
+        if (score > 75) {
+            tierLabel = "High Activity";
+            tierClass = "tier-high";
+        } else if (score > 50) {
+            tierLabel = "Elevated Activity";
+            tierClass = "tier-elevated";
+        } else if (score > 25) {
+            tierLabel = "Moderate Activity";
+            tierClass = "tier-moderate";
+        }
+
+        tierEl.textContent = quality === "partial" ? `${tierLabel} • Partial` : tierLabel;
+        tierEl.className = `wp-unrest-tier-badge ${tierClass}`;
+
+        const windowDays = Number(data.observation_window_days || 30);
+        const lastRefresh = data.last_data_refresh ? String(data.last_data_refresh).slice(0, 10) : null;
+        let freshnessLabel = lastRefresh || "Timestamp unavailable";
+        if (lastRefresh) {
+            const ageDays = Math.floor((Date.now() - new Date(lastRefresh).getTime()) / (1000 * 60 * 60 * 24));
+            if (!Number.isNaN(ageDays) && ageDays > 14) {
+                freshnessLabel = `${lastRefresh} (Stale: ${ageDays}d old)`;
             }
-        ];
-        if (sig.is_fallback && typeof sig.fallback_prior_score === "number") {
-            rows.push({
-                label: "Regional Structural Prior (Fallback)",
-                pct: sig.fallback_prior_score,
-                raw: `${sig.fallback_prior_score}/100`,
-                tooltip: "Reproducible regional/border prior used only where live Neo4j or GDELT observations are absent."
-            });
         }
 
-        const infoIconSvg = `
-            <svg class="signal-info-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
+        const sourceCats = [];
+        if (gdeltCount > 0) sourceCats.push(`GDELT (${gdeltCount} events)`);
+        if (procCount > 0) sourceCats.push(`Processed RSS/News (${procCount} events)`);
+        if (neo4jHasData) sourceCats.push("Neo4j Structural Context");
+
+        const coverageSummary =
+            quality === "available"
+                ? `Observed events + structural baseline (${data.confidence || "medium"} coverage)`
+                : `Partial coverage (${data.confidence || "medium"}; one signal component uses fallback)`;
+
+        bodyEl.innerHTML = `
+            <div class="wp-unrest-score-row">
+                <span class="wp-unrest-score-num">${score}</span>
+                <span class="wp-unrest-score-scale">out of 100 &middot; ${escapeHtml(data.methodology_version || "unrest-v2.1-audited")}</span>
+            </div>
+            <div class="wp-unrest-bar-track" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100" aria-label="Descriptive unrest activity indicator">
+                <div class="wp-unrest-bar-fill" style="width:${Math.max(4, score)}%;"></div>
+            </div>
+            <dl class="wp-unrest-meta-list">
+                <div class="wp-unrest-meta-row"><dt>Observation Period</dt><dd>Rolling ${windowDays}-day window</dd></div>
+                <div class="wp-unrest-meta-row"><dt>Last Updated</dt><dd>${escapeHtml(freshnessLabel)}</dd></div>
+                <div class="wp-unrest-meta-row"><dt>Data Coverage</dt><dd>${escapeHtml(coverageSummary)}</dd></div>
+                <div class="wp-unrest-meta-row"><dt>Source Categories</dt><dd>${escapeHtml(sourceCats.join(" · ") || "Limited")}</dd></div>
+            </dl>
+            <p class="wp-unrest-explain">
+                Rule-based descriptive indicator combining rolling ${windowDays}-day deduplicated Goldstein event intensity with read-only Neo4j structural friction. Not a forecast of war, regime collapse, or political stability.
+            </p>
         `;
-
-        if (driversEl) {
-            driversEl.innerHTML = rows.map(r => `
-                <div class="driver-row">
-                    <div class="driver-label-row">
-                        <span style="display:inline-flex; align-items:center;">
-                            <span>${r.label}</span>
-                            <span class="signal-tooltip-trigger" tabindex="0" aria-label="Parameter info">
-                                ${infoIconSvg}
-                                <span class="signal-tooltip-box" role="tooltip">${r.tooltip}</span>
-                            </span>
-                        </span>
-                        <span style="font-weight:600; color:var(--soil-dark);">${r.raw}</span>
-                    </div>
-                    <div class="driver-bar-track">
-                        <div class="driver-bar-fill" style="width:${Math.max(4, r.pct)}%; background:${gaugeColor};"></div>
-                    </div>
-                </div>
-            `).join("");
-        }
     }
 
-    async function loadUnrestMeter(iso3, name) {
-        const scoreEl = document.getElementById("unrest-percent");
-        const badge = document.getElementById("unrest-badge");
-        if (scoreEl) scoreEl.textContent = "...";
-        if (badge) badge.textContent = "Calculating...";
-
+    async function loadCountryUnrestScore(iso3, countryName) {
+        const bodyEl = document.getElementById("wp-unrest-body");
+        const tierEl = document.getElementById("wp-unrest-tier");
+        if (bodyEl) bodyEl.innerHTML = `<p class="wp-unrest-reason">Loading unrest activity coverage...</p>`;
+        if (tierEl) {
+            tierEl.textContent = "Loading";
+            tierEl.className = "wp-unrest-tier-badge";
+        }
         try {
-            const code = (iso3 && iso3 !== "-99") ? iso3 : name;
+            const code = (iso3 && iso3 !== "-99") ? iso3 : countryName;
             const res = await fetch(`/api/unrest-score/${encodeURIComponent(code)}/`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            renderUnrestMeter(data, name);
+            renderCountryUnrestScore(data, countryName);
         } catch (err) {
-            console.warn("Unrest Meter sync error:", err);
-            if (scoreEl) scoreEl.textContent = "N/A";
-            if (badge) badge.textContent = "Unavailable";
+            console.warn("Unrest score fetch failed:", err);
+            renderCountryUnrestScore(null, countryName);
         }
     }
 
@@ -577,36 +611,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (items.length === 0) {
             container.innerHTML = `
-                <div class="context-card" style="text-align:center;">
-                    <p style="font-size:0.9rem; color:var(--soil-muted);">
-                        No recent headlines found specifically for <strong>${countryName || "this nation"}</strong>.
-                        Switch to <strong>Global Headlines</strong> above to view worldwide news.
+                <div class="context-card" style="text-align:center; padding:1.25rem;">
+                    <p style="font-size:0.88rem; color:var(--wp-text-secondary); margin:0;">
+                        No recent headlines found for <strong>${escapeHtml(countryName || "this nation")}</strong>.
+                        Switch to <strong>Global Headlines</strong> above to inspect worldwide reporting.
                     </p>
                 </div>`;
             return;
         }
 
-        container.innerHTML = items.slice(0, 10).map(ev => {
-            const headline = ev.headline || ev.title || ev.raw_event_title || "Global Event Update";
-            const source = ev.source || ev.source_name || "Global Wire";
-            const timeStr = formatTimeAgo(ev.timestamp || ev.processed_at);
-            const articleUrl = ev.url || ev.raw_event_url || "#";
-            const sentimentClass = getSentimentClass(ev.sentiment_score);
+        container.innerHTML = `<div class="wp-news-list">${items.slice(0, 12).map(ev => {
+            const headline = ev.headline || ev.title || ev.raw_event_title || "Untitled Report";
+            const source = ev.source || ev.source_name || "Wire Source";
+            const pubTs = ev.published_at || ev.timestamp || "";
+            const ingTs = ev.processed_at || ev.ingested_at || "";
+            const timeLabel = pubTs
+                ? `Published ${formatTimeAgo(pubTs)}`
+                : (ingTs ? `Ingested ${formatTimeAgo(ingTs)}` : "Publication time unavailable");
+            const articleUrl = ev.url || ev.raw_event_url || "";
+            const excerpt = (ev.summary || ev.excerpt || ev.description || "").trim();
+            const category = (ev.category || ev.event_category || "").trim();
 
             return `
-                <article class="news-card-minimal ${sentimentClass}">
-                    <div class="news-card-meta">
-                        <span class="news-source-badge">${source}</span>
-                        <span class="news-date">${timeStr}</span>
+                <article class="wp-news-card">
+                    <div class="wp-news-meta">
+                        <span class="wp-news-source">${escapeHtml(source)}</span>
+                        <span class="wp-news-time">${escapeHtml(timeLabel)}</span>
                     </div>
-                    <h4 class="news-title">
-                        <a href="${articleUrl}" target="_blank" rel="noopener noreferrer" class="news-headline-link">
-                            ${headline}
-                        </a>
+                    <h4 class="wp-news-headline">
+                        ${articleUrl
+                            ? `<a href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headline)}</a>`
+                            : escapeHtml(headline)}
                     </h4>
+                    ${excerpt ? `<p class="wp-news-excerpt">${escapeHtml(excerpt.slice(0, 220))}${excerpt.length > 220 ? "…" : ""}</p>` : ""}
+                    ${category ? `<div class="wp-news-footer"><span class="wp-news-category">${escapeHtml(category)}</span></div>` : ""}
                 </article>
             `;
-        }).join("");
+        }).join("")}</div>`;
     }
 
     async function fetchNews(countryName = "") {
@@ -962,16 +1003,38 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             L.control.zoom({ position: "topright" }).addTo(dossierMap);
 
-            // Warm light historical-atlas basemap (single-world, no horizontal duplication)
+            // Theme-compatible Esri Light/Dark Gray basemap (single-world, attribution preserved)
+            const ESRI_TILES = {
+                light: {
+                    base: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                    ref: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+                },
+                dark: {
+                    base: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                    ref: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+                },
+            };
+            let appliedAtlasTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+            const initTiles = ESRI_TILES[appliedAtlasTheme];
+
             const baseLayer = L.tileLayer(
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                initTiles.base,
                 { attribution: "Tiles &copy; Esri", maxZoom: 16, zIndex: 1, noWrap: true, bounds: worldBounds }
             ).addTo(dossierMap);
 
             const modernLabelsLayer = L.tileLayer(
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-                { maxZoom: 16, opacity: 0.5, zIndex: 2, noWrap: true, bounds: worldBounds }
+                initTiles.ref,
+                { attribution: "Tiles &copy; Esri", maxZoom: 16, opacity: 0.55, zIndex: 2, noWrap: true, bounds: worldBounds }
             ).addTo(dossierMap);
+
+            window.addEventListener("westphalia:themechange", (ev) => {
+                const nextTheme = (ev && ev.detail && ev.detail.effective) === "dark" ? "dark" : "light";
+                if (nextTheme === appliedAtlasTheme) return;
+                appliedAtlasTheme = nextTheme;
+                const nextTiles = ESRI_TILES[nextTheme];
+                baseLayer.setUrl(nextTiles.base);
+                modernLabelsLayer.setUrl(nextTiles.ref);
+            });
 
             if (!dossierMap.getPane("historicalPane")) {
                 const hp = dossierMap.createPane("historicalPane");
@@ -1194,17 +1257,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 flagEl.style.display = "block";
             }
             if (descEl) {
-                const snippet = rawExtract.length > 240 ? `${rawExtract.slice(0, 237)}...` : rawExtract;
-                descEl.textContent = `External summary (Wikipedia — unverified): ${snippet}`;
+                const snippet = rawExtract.length > 260 ? `${rawExtract.slice(0, 257)}...` : rawExtract;
+                descEl.innerHTML = `<strong>External summary &mdash; Wikipedia (unverified):</strong> ${escapeDossierHtml(snippet)}`;
             }
             wikiEl.innerHTML = `
-                <div class="rel-notice-box rel-notice-approx" style="margin-bottom:0.4rem;">
-                    External summary (Wikipedia &mdash; unverified). Crowdsourced reference only; not independently verified or part of CureConflict&rsquo;s curated historical evidence.
+                <div class="wp-wiki-summary-card">
+                    <div class="wp-wiki-unverified-banner">
+                        <strong>External summary &mdash; Wikipedia (unverified)</strong>
+                        Crowdsourced external reference only; not independently verified or part of Westphalia&rsquo;s curated historical evidence.
+                    </div>
+                    ${thumbUrl ? `<img src="${escapeDossierHtml(thumbUrl)}" alt="${safeTitle}" class="dossier-wiki-thumb">` : ""}
+                    <strong class="wp-wiki-title">${safeTitle}</strong>
+                    <p class="wp-wiki-body">${safeExtract}</p>
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="dossier-wiki-link">Read full article on Wikipedia &rarr;</a>
                 </div>
-                ${thumbUrl ? `<img src="${escapeDossierHtml(thumbUrl)}" alt="${safeTitle}" class="dossier-wiki-thumb">` : ""}
-                <strong style="font-family:var(--font-serif); font-size:0.95rem; color:#2b251c;">${safeTitle}</strong>
-                <p style="margin:0.35rem 0 0;">${safeExtract}</p>
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="dossier-wiki-link">Read full article on Wikipedia &rarr;</a>
             `;
         };
 
@@ -3482,6 +3548,52 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.target.open) loadTrackBEvaluationStatus();
     });
 
+    // Accessible Plain-Language Term Tooltips (Westphalia UI-A4)
+    function initWestphaliaTermTooltips() {
+        const pop = document.getElementById("wp-term-tooltip");
+        if (!pop) return;
+        let activeAnchor = null;
+
+        function showTip(anchor) {
+            const text = anchor.getAttribute("data-wp-tip");
+            if (!text) return;
+            activeAnchor = anchor;
+            pop.textContent = text;
+            pop.hidden = false;
+            const rect = anchor.getBoundingClientRect();
+            const left = Math.min(Math.max(12, rect.left - 20), Math.max(12, window.innerWidth - 296));
+            const top = rect.bottom + 8 + 80 > window.innerHeight ? Math.max(12, rect.top - pop.offsetHeight - 8) : rect.bottom + 8;
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
+
+        function hideTip() {
+            activeAnchor = null;
+            pop.hidden = true;
+        }
+
+        document.querySelectorAll(".wp-info-tip[data-wp-tip]").forEach((el) => {
+            el.addEventListener("mouseenter", () => showTip(el));
+            el.addEventListener("focus", () => showTip(el));
+            el.addEventListener("mouseleave", hideTip);
+            el.addEventListener("blur", hideTip);
+            el.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (activeAnchor === el && !pop.hidden) hideTip();
+                else showTip(el);
+            });
+        });
+
+        document.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape" && !pop.hidden) hideTip();
+        });
+        document.addEventListener("click", (ev) => {
+            if (!pop.hidden && !ev.target.closest(".wp-info-tip")) hideTip();
+        });
+    }
+
+    initWestphaliaTermTooltips();
     loadAllSovereignNations();
     initGlobe();
 

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Globe Explorer — CureConflict{% endblock %}
+{% block title %}World Observatory — WESTPHALIA{% endblock %}
 
 {% block extra_head %}
+<!-- Westphalia World Observatory & State Dossier Theme Adaptation -->
+<link rel="stylesheet" href="/static/css/westphalia-observatory.css?v=5">
 <!-- Globe.gl -->
 <script src="//cdn.jsdelivr.net/npm/globe.gl"></script>
 <!-- Leaflet 2D Historical Map -->
@@ -18,7 +20,7 @@
     <div class="explorer-controls">
         <div class="search-wrapper">
             <div class="search-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b665c" stroke-width="2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
@@ -44,7 +46,7 @@
 
     <!-- Bottom Hint -->
     <div class="globe-hint">
-        Click any nation on the globe to open its profile, unrest meter &amp; live news.
+        Click any nation on the globe to open its profile and live news.
     </div>
 
     <!-- Sliding Side Panel (Opens on Country Click) -->
@@ -64,7 +66,6 @@
         <!-- Tabs -->
         <div class="drawer-tabs">
             <button class="drawer-tab active" data-tab="profile">Nation Profile</button>
-            <button class="drawer-tab" data-tab="unrest">Unrest Meter</button>
             <button class="drawer-tab" data-tab="news">Live News</button>
         </div>
 
@@ -82,7 +83,7 @@
                                 <span class="stat-value" id="profile-timezone">...</span>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-label">Total States</span>
+                                <span class="stat-label">Administrative Divisions</span>
                                 <span class="stat-value" id="profile-states">...</span>
                             </div>
                             <div class="stat-item" style="grid-column: span 2;">
@@ -130,7 +131,26 @@
                         </div>
                     </div>
 
-                    <!-- 4. 90-DAY ECONOMIC THREAT FORECAST (XGBoost Fallout Prediction) -->
+                    <!-- 4. UNREST ACTIVITY INDICATOR (Audited, Evidence-Transparent) -->
+                    <div class="context-card wp-unrest-card" id="wp-unrest-card" aria-labelledby="wp-unrest-heading">
+                        <div class="context-card-header wp-unrest-header">
+                            <span id="wp-unrest-heading">
+                                Unrest Score
+                                <button
+                                    type="button"
+                                    class="wp-info-tip"
+                                    aria-label="Explain Unrest Score limitations"
+                                    data-wp-tip="Descriptive activity indicator only (unrest-v2.1-audited). Not a measure of political legitimacy or government stability, not a prediction of war or regime collapse, and not a causal explanation of conflict."
+                                >?</button>
+                            </span>
+                            <span class="wp-unrest-tier-badge" id="wp-unrest-tier">—</span>
+                        </div>
+                        <div id="wp-unrest-body" class="wp-unrest-body">
+                            <p class="wp-unrest-unavailable">Select a country to inspect unrest activity coverage.</p>
+                        </div>
+                    </div>
+
+                    <!-- 5. 90-DAY ECONOMIC THREAT FORECAST (XGBoost Fallout Prediction) -->
                     <div class="context-card">
                         <div class="context-card-header">90-Day Economic Threat Forecast</div>
                         <div class="econ-forecast-row">
@@ -156,34 +176,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: Feature B - Conflict & Unrest Meter -->
-            <div class="tab-pane" id="tab-unrest">
-                <div class="meter-card">
-                    <div class="context-card-header" style="justify-content:center;">Unrest Meter (0 – 100)</div>
-                    <div class="gauge-wrapper">
-                        <svg viewBox="0 0 220 125" width="220" height="125">
-                            <!-- Background Track -->
-                            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e5ddd0" stroke-width="18"
-                                stroke-linecap="round" />
-                            <!-- Dynamic Fill Arc -->
-                            <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#8FBC8F"
-                                stroke-width="18" stroke-linecap="round" stroke-dasharray="282.74"
-                                stroke-dashoffset="282.74"
-                                style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;" />
-                        </svg>
-                        <div class="gauge-value" id="unrest-percent" style="font-size: 2.6rem; line-height: 1;">—</div>
-                    </div>
-                    <div class="meter-badge badge-calm" id="unrest-badge">Calculating...</div>
-                    <p id="unrest-summary" style="font-size:0.88rem; color:var(--soil-muted);"></p>
-                </div>
-
-                <div class="context-card">
-                    <div class="context-card-header">Model Signal Breakdown</div>
-                    <div id="unrest-drivers"></div>
-                </div>
-            </div>
-
-            <!-- TAB 3: Feature C - Live News Feed -->
+            <!-- TAB 2: Live News Feed -->
             <div class="tab-pane" id="tab-news">
                 <div class="news-toggle-bar">
                     <button class="news-toggle-btn active" id="btn-news-country">Local News</button>
@@ -427,7 +420,9 @@
             <!-- GROUP C: HISTORICAL RECORD -->
             <div id="dossier-group-history" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-history" hidden>
                 <details class="atlas-section" open>
-                    <summary class="atlas-section-summary">Historical Lineage</summary>
+                    <summary class="atlas-section-summary">
+                        <span>Historical Lineage <button type="button" class="wp-info-tip" aria-label="Explain Historical Lineage" data-wp-tip="Historical Lineage documents verified succession, merger, partition, or precursor relationships between historical polities across eras.">?</button></span>
+                    </summary>
                     <div class="atlas-section-content">
                         <div class="dossier-lineage-list" id="dossier-lineage-list">
                             <span class="atlas-muted-note">No Neo4j lineage edges recorded for this entity.</span>
@@ -526,7 +521,7 @@
 
             <!-- GROUP E: DATA QUALITY & FORECASTING -->
             <div id="dossier-group-quality" class="dossier-group-panel" role="tabpanel" aria-labelledby="dossier-tab-quality" hidden>
-                <div class="dossier-diag-divider">Historical Data Diagnostics (Track A)</div>
+                <div class="dossier-diag-divider">Historical Data Diagnostics (Track A) <button type="button" class="wp-info-tip" aria-label="Explain Track A" data-wp-tip="Track A is curated historical intelligence: verified boundary snapshots, canonical historical polities, CShapes crosswalks, and documented historical events.">?</button></div>
 
                 <details class="atlas-section" id="dossier-reliability-section" open>
                     <summary class="atlas-section-summary">Historical Data Reliability</summary>
@@ -558,7 +553,7 @@
                                 <span class="dossier-stat-val atlas-mono" id="dq-total-entities">—</span>
                             </div>
                             <button type="button" class="dossier-stat-box dq-clickable" data-dq-metric="canonical_registry" title="Inspect mapped &amp; unmapped entities">
-                                <span class="dossier-stat-label">Canonical Registry</span>
+                                <span class="dossier-stat-label">Canonical Registry <span class="wp-info-tip" tabindex="0" role="button" aria-label="Explain Canonical Entity and Crosswalk" data-wp-tip="Canonical Entity: the standardized historical polity record unifying alternate names, eras, and CShapes Crosswalk mappings across datasets.">?</span></span>
                                 <span class="dossier-stat-val atlas-mono" id="dq-canonical-cov">—</span>
                             </button>
                             <button type="button" class="dossier-stat-box dq-clickable" data-dq-metric="boundary_snapshots" title="Inspect available snapshot coverage">
@@ -574,8 +569,8 @@
                             <div class="atlas-kv-row"><dt>Snapshot Years</dt><dd class="atlas-mono" id="dq-snapshot-years">—</dd></div>
                             <div class="atlas-kv-row"><dt>Lineage Verified</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="lineage_verified" id="dq-lineage-verified">—</button></dd></div>
                             <div class="atlas-kv-row"><dt>Invalid Geometries</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="invalid_geometries" id="dq-invalid-geoms">—</button></dd></div>
-                            <div class="atlas-kv-row"><dt>Multi-Code Entities</dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="multi_code_entities" id="dq-multi-codes">—</button></dd></div>
-                            <div class="atlas-kv-row"><dt>Insufficient (&lt;2 Snaps)</dt><dd class="atlas-mono" id="dq-insufficient-snaps">—</dd></div>
+                            <div class="atlas-kv-row"><dt>Multi-Code Entities <button type="button" class="wp-info-tip" aria-label="Explain Multi-Code Entities" data-wp-tip="Multi-Code Entities are historical polities linked to more than one territory or CShapes Crosswalk code across different eras.">?</button></dt><dd class="atlas-mono"><button type="button" class="lineage-inline-link" data-dq-metric="multi_code_entities" id="dq-multi-codes">—</button></dd></div>
+                            <div class="atlas-kv-row"><dt>Insufficient (&lt;2 Snaps) <button type="button" class="wp-info-tip" aria-label="Explain Insufficient Snapshots" data-wp-tip="Insufficient Snapshots marks entities with fewer than two dated boundary snapshots, meaning territorial change over time cannot be calculated.">?</button></dt><dd class="atlas-mono" id="dq-insufficient-snaps">—</dd></div>
                             <div class="atlas-kv-row"><dt>Event Sources</dt><dd class="atlas-mono" id="dq-event-sources">—</dd></div>
                             <div class="atlas-kv-row"><dt>Event Evidence</dt><dd class="atlas-mono" id="dq-event-evidence">—</dd></div>
                             <div class="atlas-kv-row"><dt>Event Associations</dt><dd class="atlas-mono" id="dq-event-assocs">—</dd></div>
@@ -641,7 +636,7 @@
                 </details>
 
                 <div class="dossier-trackb-boundary" id="dossier-trackb-boundary">
-                    <div class="dossier-diag-divider dossier-diag-divider-modern">Modern Geopolitical Intelligence (Track B &mdash; Non-Historical)</div>
+                    <div class="dossier-diag-divider dossier-diag-divider-modern">Modern Geopolitical Intelligence (Track B &mdash; Non-Historical) <button type="button" class="wp-info-tip" aria-label="Explain Track B" data-wp-tip="Track B monitors contemporary GDELT and RSS news signals for modern forecasting readiness. It is kept strictly independent of Track A historical evidence.">?</button></div>
                     <p class="dossier-trackb-separation-note">
                         Track B monitors contemporary GDELT/RSS signals for modern forecasting readiness. It is independent of Track A historical evidence.
                     </p>
@@ -736,9 +731,12 @@
         </div>
     </main>
 </section>
+
+<!-- Accessible Plain-Language Term Tooltip Popover -->
+<div id="wp-term-tooltip" class="wp-term-tooltip" role="tooltip" hidden></div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="/static/js/external-apis.js?v=24"></script>
-<script type="module" src="/static/js/explore.js?v=67"></script>
+<script type="module" src="/static/js/explore.js?v=72"></script>
 {% endblock %}

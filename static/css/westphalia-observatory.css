@@ -1,0 +1,885 @@
+/* ==========================================================================
+   WESTPHALIA — UI-A4 World Observatory & State Dossier Theme Adaptation
+   Consumes shared --wp-* semantic design tokens from westphalia-shell.css
+   Supports Light, Dark, and System modes with zero duplicate theme system.
+   ========================================================================== */
+
+/* ---------------- World Observatory (3D Globe & Controls) ---------------- */
+.explorer-wrapper {
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #EFECE6 100%);
+  transition: background-color 0.2s ease;
+}
+
+html[data-theme="dark"] .explorer-wrapper {
+  background: radial-gradient(circle at 50% 45%, #12161C 0%, #0B0D10 100%);
+}
+
+.search-box {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-sm);
+  color: var(--wp-text-secondary);
+}
+
+.search-box input {
+  color: var(--wp-text-primary);
+}
+
+.search-box input::placeholder {
+  color: var(--wp-text-muted);
+}
+
+.search-dropdown {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-subtle);
+  box-shadow: var(--wp-shadow-md);
+}
+
+.search-item {
+  color: var(--wp-text-primary);
+  border-bottom-color: var(--wp-divider);
+}
+
+.search-item:hover {
+  background-color: var(--wp-bg-elevated);
+}
+
+.quick-chip {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.quick-chip:hover {
+  background-color: var(--wp-accent-soft);
+  border-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary);
+}
+
+.globe-hover-tooltip {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border: 1px solid var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-md);
+}
+
+/* ---------------- Nation Drawer (World Observatory) ---------------- */
+.nation-drawer {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border-left: 1px solid var(--wp-border-subtle);
+  box-shadow: var(--wp-shadow-md);
+}
+
+.drawer-header {
+  background-color: var(--wp-bg-elevated);
+  border-bottom: 1px solid var(--wp-border-subtle);
+}
+
+.drawer-country-name {
+  color: var(--wp-text-primary);
+}
+
+.drawer-region {
+  color: var(--wp-text-secondary);
+}
+
+.drawer-close-btn {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+}
+
+.drawer-close-btn:hover {
+  background-color: var(--wp-btn-secondary-hover);
+}
+
+.drawer-tabs {
+  background-color: var(--wp-bg-elevated);
+  border-bottom: 1px solid var(--wp-border-subtle);
+}
+
+.drawer-tab {
+  color: var(--wp-text-secondary);
+}
+
+.drawer-tab:hover {
+  color: var(--wp-text-primary);
+}
+
+.drawer-tab.active {
+  color: var(--wp-accent-primary);
+  border-bottom-color: var(--wp-accent-primary);
+}
+
+.metric-card,
+.news-card,
+.context-card,
+.forecast-card,
+.signal-card,
+.drawer-card {
+  background-color: var(--wp-card-bg);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+  box-shadow: none;
+}
+
+.context-card-header {
+  color: var(--wp-text-primary);
+  border-bottom-color: var(--wp-divider);
+}
+
+.stat-item {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+}
+
+.stat-label,
+.metric-label,
+.news-meta,
+.drawer-muted {
+  color: var(--wp-text-secondary);
+}
+
+.stat-value,
+.metric-value {
+  color: var(--wp-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value-muted {
+  color: var(--wp-text-secondary);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.84rem;
+}
+
+/* ---------------- Audited Unrest Activity Card (Nation Profile) ---------------- */
+.wp-unrest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wp-unrest-tier-badge {
+  font-family: var(--wp-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 5px;
+  border: 1px solid var(--wp-border-strong);
+  background-color: var(--wp-bg-elevated);
+  color: var(--wp-text-primary);
+}
+
+.wp-unrest-tier-badge.tier-low {
+  background-color: var(--wp-success-bg);
+  border-color: var(--wp-success);
+  color: var(--wp-success);
+}
+
+.wp-unrest-tier-badge.tier-moderate {
+  background-color: var(--wp-warning-bg);
+  border-color: var(--wp-warning);
+  color: var(--wp-warning);
+}
+
+.wp-unrest-tier-badge.tier-elevated,
+.wp-unrest-tier-badge.tier-high {
+  background-color: var(--wp-error-bg);
+  border-color: var(--wp-error);
+  color: var(--wp-error);
+}
+
+.wp-unrest-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.wp-unrest-score-num {
+  font-family: var(--wp-font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--wp-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.wp-unrest-score-scale {
+  font-family: var(--wp-font-mono);
+  font-size: 0.76rem;
+  color: var(--wp-text-secondary);
+}
+
+.wp-unrest-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.wp-unrest-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--wp-accent-primary);
+  transition: width 0.35s ease;
+}
+
+.wp-unrest-meta-list {
+  margin: 0 0 0.65rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wp-unrest-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  padding-bottom: 0.28rem;
+  border-bottom: 1px dashed var(--wp-divider);
+}
+
+.wp-unrest-meta-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wp-unrest-meta-row dt {
+  color: var(--wp-text-secondary);
+  font-weight: 600;
+}
+
+.wp-unrest-meta-row dd {
+  margin: 0;
+  color: var(--wp-text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-unrest-explain {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--wp-text-secondary);
+}
+
+.wp-unrest-unavailable {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: var(--wp-text-primary);
+}
+
+.wp-unrest-reason {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--wp-text-secondary);
+}
+
+.globe-hint {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-secondary);
+  border: 1px solid var(--wp-border-subtle);
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.tooltip-country-meta {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-family: var(--wp-font-mono);
+  font-size: 0.72rem;
+  color: var(--wp-text-secondary);
+}
+
+/* ---------------- Editorial Live News Panel (UI-A5 Readability First) ---------------- */
+.news-toggle-bar {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  padding: 3px;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.news-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--wp-text-secondary);
+  font-family: var(--wp-font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.news-toggle-btn:hover {
+  color: var(--wp-text-primary);
+}
+
+.news-toggle-btn.active {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-accent-primary);
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.wp-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wp-news-card {
+  background-color: var(--wp-card-bg);
+  background-image: none;
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 8px;
+  padding: 0.95rem 1.05rem;
+  box-shadow: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wp-news-card:hover {
+  border-color: var(--wp-border-strong);
+  background-color: var(--wp-bg-elevated);
+}
+
+.wp-news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.48rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid var(--wp-divider);
+}
+
+.wp-news-source {
+  font-family: var(--wp-font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wp-accent-primary);
+}
+
+.wp-news-time {
+  font-family: var(--wp-font-mono);
+  font-size: 0.72rem;
+  color: var(--wp-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-news-headline {
+  margin: 0;
+  font-family: var(--wp-font-serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--wp-text-primary);
+}
+
+.wp-news-headline a {
+  color: var(--wp-text-primary);
+  text-decoration: none;
+}
+
+.wp-news-headline a:hover {
+  color: var(--wp-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wp-news-headline a:focus-visible {
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.wp-news-excerpt {
+  margin: 0.48rem 0 0;
+  font-family: var(--wp-font-sans);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--wp-text-secondary);
+}
+
+.wp-news-footer {
+  margin-top: 0.52rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wp-news-category {
+  font-family: var(--wp-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.14rem 0.45rem;
+  border-radius: 4px;
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-secondary);
+}
+
+/* ---------------- State Dossier: Historical Atlas Unification ---------------- */
+.dossier-view {
+  background-color: var(--wp-bg-canvas);
+  color: var(--wp-text-primary);
+}
+
+.dossier-left-panel {
+  width: clamp(330px, 28vw, 420px);
+  background-color: var(--wp-bg-surface);
+  border-right: 1px solid var(--wp-border-subtle);
+  box-shadow: var(--wp-shadow-sm);
+  color: var(--wp-text-primary);
+}
+
+.dossier-panel-header {
+  background-color: var(--wp-bg-elevated);
+  border-bottom: 1px solid var(--wp-border-subtle);
+}
+
+.dossier-title,
+.dossier-entity-name {
+  color: var(--wp-text-primary);
+}
+
+.dossier-subtitle,
+.atlas-muted-note,
+.lineage-canon-meta {
+  color: var(--wp-text-secondary);
+  opacity: 1;
+}
+
+/* ---------------- State Dossier WCAG AA Text & External Summary Readability ---------------- */
+.atlas-description {
+  margin-top: 0.8rem;
+  padding: 0.72rem 0.88rem;
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  border-left: 3px solid var(--wp-accent-secondary);
+  border-radius: 6px;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--wp-text-primary);
+  opacity: 1;
+}
+
+.wp-wiki-summary-card {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  border-radius: 8px;
+  padding: 0.85rem 0.95rem;
+  color: var(--wp-text-primary);
+}
+
+.wp-wiki-unverified-banner {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.65rem;
+  border-radius: 6px;
+  background-color: var(--wp-warning-bg);
+  border: 1px solid var(--wp-warning);
+  color: var(--wp-text-primary);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.wp-wiki-unverified-banner strong {
+  display: block;
+  font-family: var(--wp-font-mono);
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--wp-warning);
+  margin-bottom: 0.15rem;
+}
+
+.wp-wiki-title {
+  display: block;
+  font-family: var(--wp-font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--wp-text-primary);
+  margin: 0.25rem 0 0.35rem;
+}
+
+.wp-wiki-body {
+  margin: 0 0 0.6rem;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--wp-text-primary);
+}
+
+.dossier-wiki-link {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--wp-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tc-warning-item,
+.dossier-events-list,
+.dossier-lineage-list,
+.dossier-changes-list {
+  color: var(--wp-text-primary);
+}
+
+.atlas-section-summary:focus-visible,
+.atlas-tl-btn:focus-visible,
+.atlas-jump-input:focus-visible,
+.tc-preset-select:focus-visible {
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: 2px;
+}
+
+.dossier-search-input-row {
+  background-color: var(--wp-input-bg);
+  border: 1px solid var(--wp-input-border);
+}
+
+.dossier-search-input-row:focus-within {
+  border-color: var(--wp-focus-ring);
+  box-shadow: 0 0 0 2px var(--wp-accent-soft);
+}
+
+.dossier-search-input {
+  color: var(--wp-text-primary);
+}
+
+.dossier-search-input::placeholder {
+  color: var(--wp-text-muted);
+}
+
+.dossier-search-dropdown {
+  background-color: var(--wp-bg-surface);
+  border: 1px solid var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-md);
+}
+
+.dossier-search-item {
+  border-bottom-color: var(--wp-divider);
+  color: var(--wp-text-primary);
+}
+
+.dossier-search-item:hover,
+.dossier-search-item.is-active {
+  background-color: var(--wp-bg-elevated);
+}
+
+.dossier-search-item-name {
+  color: var(--wp-text-primary);
+}
+
+.dossier-search-item-span,
+.dossier-search-item-meta {
+  color: var(--wp-text-secondary);
+}
+
+.dossier-search-badge,
+.atlas-mono-pill {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-pill-rel.is-high {
+  background-color: var(--wp-success-bg);
+  border-color: var(--wp-success);
+  color: var(--wp-success);
+}
+
+.atlas-pill-rel.is-caution {
+  background-color: var(--wp-warning-bg);
+  border-color: var(--wp-warning);
+  color: var(--wp-warning);
+}
+
+.atlas-pill-rel.is-low,
+.atlas-pill-geom.is-unavailable {
+  background-color: var(--wp-error-bg);
+  border-color: var(--wp-error);
+  color: var(--wp-error);
+}
+
+/* 5-Group Sidebar Tabs */
+.dossier-group-nav {
+  background-color: var(--wp-bg-elevated);
+  border-bottom: 1px solid var(--wp-border-subtle);
+}
+
+.dossier-group-tab {
+  color: var(--wp-text-secondary);
+}
+
+.dossier-group-tab:hover {
+  color: var(--wp-text-primary);
+  background-color: var(--wp-bg-surface);
+}
+
+.dossier-group-tab:focus-visible {
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: -2px;
+}
+
+.dossier-group-tab.active {
+  color: var(--wp-accent-primary);
+  background-color: var(--wp-bg-surface);
+  border-color: var(--wp-border-subtle);
+  border-bottom-color: var(--wp-accent-primary);
+}
+
+/* Accordion Sections, KV Lists, Stat Cards & Diagnostics */
+.atlas-section {
+  border-bottom-color: var(--wp-divider);
+}
+
+.atlas-section-summary {
+  color: var(--wp-text-primary);
+}
+
+.atlas-section-summary::after {
+  color: var(--wp-text-muted);
+}
+
+.atlas-kv-row {
+  border-bottom-color: var(--wp-divider);
+  color: var(--wp-text-primary);
+}
+
+.atlas-kv-row dt {
+  color: var(--wp-text-secondary);
+}
+
+.atlas-kv-row dd,
+.dossier-stat-val,
+.lineage-kv-val {
+  color: var(--wp-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-stat-box,
+.lineage-kv-card,
+.tc-card,
+.dq-drilldown-box,
+.rel-notice-box {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  color: var(--wp-text-primary);
+}
+
+.dossier-stat-label,
+.lineage-kv-label {
+  color: var(--wp-text-secondary);
+}
+
+.dossier-diag-divider {
+  color: var(--wp-text-secondary);
+  border-bottom-color: var(--wp-divider);
+}
+
+.dossier-trackb-boundary {
+  background-color: var(--wp-bg-elevated);
+  border: 1px solid var(--wp-border-subtle);
+  border-left: 3px solid var(--wp-accent-secondary);
+}
+
+.dossier-diag-divider-modern {
+  color: var(--wp-text-primary);
+}
+
+.dossier-trackb-separation-note {
+  color: var(--wp-text-secondary);
+}
+
+.atlas-jump-input,
+.tc-preset-select,
+.atlas-tl-btn {
+  background-color: var(--wp-input-bg);
+  border: 1px solid var(--wp-input-border);
+  color: var(--wp-text-primary);
+}
+
+.atlas-tl-btn:hover {
+  background-color: var(--wp-btn-secondary-hover);
+  border-color: var(--wp-border-strong);
+}
+
+.lineage-inline-link,
+.dossier-wiki-link {
+  color: var(--wp-link);
+}
+
+.lineage-inline-link:hover,
+.dossier-wiki-link:hover {
+  color: var(--wp-link-hover);
+}
+
+/* State Dossier Map Container & Timeline Bar */
+.dossier-map-stage,
+#dossier-leaflet-map {
+  background-color: var(--wp-bg-canvas);
+}
+
+.dossier-timeline-bar,
+.dossier-bottom-timeline,
+.atlas-timeline-controls,
+.atlas-status-pill,
+.tc-map-legend,
+.dossier-map-legend {
+  background-color: var(--wp-bg-surface);
+  border-color: var(--wp-border-strong);
+  color: var(--wp-text-primary);
+  box-shadow: var(--wp-shadow-sm);
+}
+
+.dossier-bottom-timeline .atlas-mono {
+  color: var(--wp-text-secondary) !important;
+}
+
+.dossier-year-badge {
+  background-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark-Theme Leaflet UI Controls (without altering historical polygon fills) */
+html[data-theme="dark"] .leaflet-bar a,
+html[data-theme="dark"] .leaflet-control-layers {
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border-color: var(--wp-border-strong);
+}
+
+html[data-theme="dark"] .leaflet-bar a:hover {
+  background-color: var(--wp-bg-elevated);
+  color: var(--wp-text-primary);
+}
+
+html[data-theme="dark"] .leaflet-control-attribution {
+  background-color: rgba(18, 22, 28, 0.85) !important;
+  color: var(--wp-text-secondary);
+}
+
+html[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--wp-link);
+}
+
+/* ---------------- Plain-Language Term Tooltips ---------------- */
+.wp-info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 0.28rem;
+  border-radius: 999px;
+  border: 1px solid var(--wp-border-strong);
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-secondary);
+  font-family: var(--wp-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.wp-info-tip:hover,
+.wp-info-tip:focus-visible {
+  background-color: var(--wp-accent-soft);
+  border-color: var(--wp-accent-primary);
+  color: var(--wp-accent-primary);
+  outline: 2px solid var(--wp-focus-ring);
+  outline-offset: 1px;
+}
+
+.wp-term-tooltip {
+  position: fixed;
+  z-index: 260;
+  max-width: 280px;
+  padding: 0.55rem 0.72rem;
+  border-radius: 8px;
+  background-color: var(--wp-bg-surface);
+  color: var(--wp-text-primary);
+  border: 1px solid var(--wp-border-strong);
+  box-shadow: var(--wp-shadow-md);
+  font-family: var(--wp-font-sans);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.wp-term-tooltip[hidden] {
+  display: none !important;
+}
+
+/* ---------------- Responsive Polish (1024px / 768px / 390px) ---------------- */
+@media (max-width: 1120px) {
+  .dossier-left-panel {
+    width: clamp(320px, 32vw, 385px);
+  }
+}
+
+@media (max-width: 960px) {
+  .dossier-view.active {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 64px);
+    overflow: visible;
+  }
+  .dossier-left-panel {
+    width: 100%;
+    max-height: 50vh;
+    border-right: none;
+    border-bottom: 1px solid var(--wp-border-subtle);
+  }
+  .dossier-map-stage {
+    min-height: 52vh;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .explorer-controls {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+  .quick-chips {
+    flex-wrap: wrap;
+  }
+  .tc-year-inputs {
+    flex-wrap: wrap;
+  }
+  .dossier-panel-body {
+    overflow-x: auto;
+  }
+}

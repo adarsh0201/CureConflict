@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "gametheory.apps.GametheoryConfig",
     "prediction.apps.PredictionConfig",
     "api.apps.ApiConfig",
+    "conflict_corridor.apps.ConflictCorridorConfig",
 ]
 
 MIDDLEWARE = [
@@ -75,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.context_processors.westphalia_nav_context",
             ],
         },
     },
@@ -168,6 +170,11 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
+
+# Authentication redirects (Westphalia UI-A2)
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/explore/"
+LOGOUT_REDIRECT_URL = "/"
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
@@ -263,5 +270,17 @@ CELERY_BEAT_SCHEDULE = {
     "daily-ingestion-coverage-audit": {
         "task": "ingestion.tasks.daily_coverage_audit_task",
         "schedule": crontab(minute=15, hour=0),
+    },
+    # Phase A10.1 — Justified recurring schedules for credential-ready, live-verified public providers
+    # (Existing GDELT/RSS schedules above are preserved untouched; uncredentialed providers remain unscheduled.)
+    "ingest-un-digital-library-every-6-hours": {
+        "task": "conflict_corridor.run_external_provider_ingestion",
+        "schedule": crontab(minute=20, hour="*/6"),
+        "kwargs": {"provider_id": "un_digital_library", "limit": 20, "run_mode": "CONTINUOUS"},
+    },
+    "ingest-world-bank-weekly": {
+        "task": "conflict_corridor.run_external_provider_ingestion",
+        "schedule": crontab(minute=40, hour=4, day_of_week="monday"),
+        "kwargs": {"provider_id": "world_bank_v2", "limit": 10, "run_mode": "CONTINUOUS"},
     },
 }

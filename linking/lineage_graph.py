@@ -354,11 +354,24 @@ class TemporalLineageGraph:
             }
 
     def get_graph_counts(self) -> dict:
-        """Return Neo4j node and relationship counts."""
+        """
+        Return Neo4j historical lineage & core geopolitical node/relationship counts,
+        strictly excluding isolated ConflictInvestigation graph namespaces
+        (:Investigation, :ConflictActor, :ConflictEvent, :InvestigationSource).
+        """
         driver = self.connect()
         if not driver:
             return {"nodes": 0, "relationships": 0}
         with driver.session() as session:
-            n_cnt = session.run("MATCH (n) WHERE n:HistoricalEntity OR n:ModernState RETURN count(n) AS c").single()["c"]
-            r_cnt = session.run("MATCH ()-[r]->() RETURN count(r) AS c").single()["c"]
+            n_cnt = session.run(
+                "MATCH (n) WHERE n:HistoricalEntity OR n:ModernState RETURN count(n) AS c"
+            ).single()["c"]
+            r_cnt = session.run(
+                """
+                MATCH (a)-[r]->(b)
+                WHERE (a:HistoricalEntity OR a:HistoricalEvent OR a:ModernState OR a:Country OR a:TechGiant)
+                  AND (b:HistoricalEntity OR b:HistoricalEvent OR b:ModernState OR b:Country OR b:TechGiant)
+                RETURN count(r) AS c
+                """
+            ).single()["c"]
             return {"nodes": int(n_cnt), "relationships": int(r_cnt)}

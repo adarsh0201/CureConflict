@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Conflict Corridor — Analytical Geopolitical Intelligence | CureConflict{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/conflict-corridor.css?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="cc-shell" id="conflict-corridor-app">
+    <header class="cc-header">
+        <div class="cc-header-top">
+            <div>
+                <span class="cc-kicker">Analytical Geopolitical Intelligence &bull; Phase 1</span>
+                <h1 class="cc-title">Conflict Corridor</h1>
+            </div>
+            <div class="cc-scope-pills">
+                <a href="/conflict-corridor/investigate/" class="cc-btn cc-btn-primary" id="cc-open-agent-link" style="text-decoration:none;">AI Investigation Agent &rarr;</a>
+                <span class="cc-pill">Country &amp; Territory Actors Only</span>
+                <span class="cc-pill">Raw + URL-Deduplicated Counts</span>
+                <span class="cc-pill cc-pill-muted">Analytical View (No Map)</span>
+            </div>
+        </div>
+
+        <form class="cc-filter-bar" id="cc-filter-form" aria-label="Conflict Corridor Filters">
+            <input type="text" id="cc-filter-q" class="cc-input cc-input-wide" placeholder="Search headline, CAMEO, or country..." aria-label="Search events">
+            <input type="text" id="cc-filter-territory" class="cc-input cc-input-sm" placeholder="ISO3 / Country (e.g. IND)" aria-label="Territory filter">
+            <select id="cc-filter-pair" class="cc-select" aria-label="Tracked bilateral pair">
+                <option value="">All Pairs</option>
+                <option value="CHN-IND">CHN – IND</option>
+                <option value="IND-PAK">IND – PAK</option>
+                <option value="ISR-PSE">ISR – PSE</option>
+                <option value="RUS-UKR">RUS – UKR</option>
+            </select>
+            <select id="cc-filter-category" class="cc-select" aria-label="Event category">
+                <option value="">All Categories</option>
+                <option value="MILITARY">Military</option>
+                <option value="DIPLOMACY">Diplomacy</option>
+                <option value="POLITICS">Politics</option>
+                <option value="BUSINESS">Business</option>
+                <option value="CRIME">Crime</option>
+                <option value="OTHER">Other</option>
+            </select>
+            <select id="cc-filter-source" class="cc-select" aria-label="Source type">
+                <option value="">All Sources</option>
+                <option value="GDELT">GDELT</option>
+                <option value="RSS">RSS</option>
+            </select>
+            <input type="date" id="cc-filter-start" class="cc-input cc-input-date" aria-label="Start date">
+            <input type="date" id="cc-filter-end" class="cc-input cc-input-date" aria-label="End date">
+            <button type="submit" class="cc-btn cc-btn-primary" id="cc-apply-btn">Apply</button>
+            <button type="button" class="cc-btn" id="cc-reset-btn">Reset</button>
+        </form>
+
+        <div class="cc-sufficiency-banner" id="cc-sufficiency-banner" role="status">
+            Loading observed data sufficiency status...
+        </div>
+    </header>
+
+    <div class="cc-workspace">
+        <nav class="cc-nav" id="cc-tabs" role="tablist" aria-label="Conflict Corridor Sections">
+            <button type="button" class="cc-tab active" id="cc-tab-overview" role="tab" aria-selected="true" aria-controls="cc-panel-overview" data-cc-tab="overview" tabindex="0">1. Overview</button>
+            <button type="button" class="cc-tab" id="cc-tab-events" role="tab" aria-selected="false" aria-controls="cc-panel-events" data-cc-tab="events" tabindex="-1">2. Event Intelligence</button>
+            <button type="button" class="cc-tab" id="cc-tab-relationships" role="tab" aria-selected="false" aria-controls="cc-panel-relationships" data-cc-tab="relationships" tabindex="-1">3. Country Relationships</button>
+            <button type="button" class="cc-tab" id="cc-tab-history" role="tab" aria-selected="false" aria-controls="cc-panel-history" data-cc-tab="history" tabindex="-1">4. Historical Context</button>
+            <button type="button" class="cc-tab" id="cc-tab-quality" role="tab" aria-selected="false" aria-controls="cc-panel-quality" data-cc-tab="quality" tabindex="-1">5. Data Quality &amp; Evidence</button>
+        </nav>
+
+        <main class="cc-main">
+            <!-- 1. OVERVIEW -->
+            <section id="cc-panel-overview" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-overview">
+                <div class="cc-kpi-grid" id="cc-kpi-grid">
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">Raw Processed Events</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-raw">—</strong></div>
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">URL-Deduplicated Events</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-dedup">—</strong></div>
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">Territory Attributed</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-attr">—</strong></div>
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">Strict Bilateral (Raw / Dedup)</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-bilateral">—</strong></div>
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">Ingestion / Publication Days</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-days">—</strong></div>
+                    <div class="cc-kpi-card"><span class="cc-kpi-label">Active Sources</span><strong class="cc-kpi-val cc-mono" id="cc-kpi-sources">—</strong></div>
+                </div>
+
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <h2 class="cc-card-title">Daily Event Volume (Observed Reports)</h2>
+                        <div class="cc-inline-controls">
+                            <button type="button" class="cc-btn cc-btn-sm active" id="cc-series-pub-btn" data-series="published">By Published Date</button>
+                            <button type="button" class="cc-btn cc-btn-sm" id="cc-series-ing-btn" data-series="ingested">By Ingestion Date</button>
+                        </div>
+                    </div>
+                    <div id="cc-daily-chart" class="cc-bar-chart">Loading daily series...</div>
+                </div>
+
+                <div class="cc-two-col">
+                    <div class="cc-card">
+                        <h2 class="cc-card-title">Category Distribution</h2>
+                        <div id="cc-category-table" class="cc-table-wrap">Loading...</div>
+                    </div>
+                    <div class="cc-card">
+                        <h2 class="cc-card-title">Top Resolved Primary Countries</h2>
+                        <div id="cc-top-territories-table" class="cc-table-wrap">Loading...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. EVENT INTELLIGENCE -->
+            <section id="cc-panel-events" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-events" hidden>
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <div>
+                            <h2 class="cc-card-title">Modern Event Intelligence</h2>
+                            <div class="cc-muted" id="cc-events-meta">Raw: — &bull; URL-Deduplicated: —</div>
+                        </div>
+                        <div class="cc-inline-controls">
+                            <label class="cc-check-label">
+                                <input type="checkbox" id="cc-events-dedupe"> Deduplicate URLs
+                            </label>
+                            <select id="cc-events-datefield" class="cc-select cc-select-sm" aria-label="Sort by timestamp">
+                                <option value="published">Sort: Published Date</option>
+                                <option value="ingested">Sort: Ingestion Date</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="cc-events-table-wrap" class="cc-table-wrap">Open Event Intelligence to load events.</div>
+                    <div class="cc-pager">
+                        <button type="button" class="cc-btn cc-btn-sm" id="cc-ev-prev" disabled>Previous</button>
+                        <span class="cc-mono cc-muted" id="cc-ev-page-info">Page 1 / 1</span>
+                        <button type="button" class="cc-btn cc-btn-sm" id="cc-ev-next" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div class="cc-card" id="cc-event-drawer" hidden>
+                    <div class="cc-card-head">
+                        <h3 class="cc-card-title" id="cc-drawer-title">Event Evidence &amp; Provenance</h3>
+                        <button type="button" class="cc-btn cc-btn-sm" id="cc-drawer-close">Close</button>
+                    </div>
+                    <div id="cc-drawer-body"></div>
+                </div>
+            </section>
+
+            <!-- 3. COUNTRY RELATIONSHIPS -->
+            <section id="cc-panel-relationships" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-relationships" hidden>
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <div>
+                            <h2 class="cc-card-title">Bilateral Country &amp; Territory Relationships</h2>
+                            <div class="cc-muted" id="cc-rel-summary">Loading bilateral country interactions...</div>
+                        </div>
+                    </div>
+                    <p class="cc-note" id="cc-rel-methodology"></p>
+                    <div id="cc-rel-table-wrap" class="cc-table-wrap">Open Country Relationships to inspect bilateral interactions.</div>
+                </div>
+            </section>
+
+            <!-- 4. HISTORICAL CONTEXT -->
+            <section id="cc-panel-history" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-history" hidden>
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <h2 class="cc-card-title">Historical Context (Track A — Curated Background)</h2>
+                    </div>
+                    <div class="cc-hist-disclaimer" id="cc-hist-disclaimer">
+                        Track A Historical Context provides curated predecessor polities, lineage, and documented historical events. Historical proximity does not prove modern conflict causation and is never mixed into modern event counts.
+                    </div>
+                    <form class="cc-hist-form" id="cc-hist-form">
+                        <select id="cc-hist-pair-select" class="cc-select" aria-label="Select tracked bilateral pair">
+                            <option value="IND-PAK">Pair: India – Pakistan (IND-PAK)</option>
+                            <option value="RUS-UKR">Pair: Russia – Ukraine (RUS-UKR)</option>
+                            <option value="ISR-PSE">Pair: Israel – Palestine (ISR-PSE)</option>
+                            <option value="CHN-IND">Pair: China – India (CHN-IND)</option>
+                            <option value="">Custom single territory...</option>
+                        </select>
+                        <input type="text" id="cc-hist-territory-input" class="cc-input" placeholder="Or territory ISO3/name (e.g. IND, FRA, GBR, BRA)" aria-label="Territory ISO3 or name">
+                        <button type="submit" class="cc-btn cc-btn-primary" id="cc-hist-load-btn">Load Context</button>
+                    </form>
+                    <div id="cc-hist-content" class="cc-hist-content">Select a pair or territory to inspect curated historical context.</div>
+                </div>
+            </section>
+
+            <!-- 5. DATA QUALITY & EVIDENCE -->
+            <section id="cc-panel-quality" class="cc-panel" role="tabpanel" aria-labelledby="cc-tab-quality" hidden>
+                <div class="cc-card">
+                    <div class="cc-card-head">
+                        <h2 class="cc-card-title">Data Quality, Attribution &amp; Track B Sufficiency</h2>
+                        <button type="button" class="cc-btn cc-btn-sm" id="cc-dq-refresh">Refresh</button>
+                    </div>
+                    <div id="cc-dq-content">Open Data Quality &amp; Evidence to inspect live corpus health.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="/static/js/conflict_corridor.js?v=1"></script>
+{% endblock %}

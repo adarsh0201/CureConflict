@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Conflict Investigation — WESTPHALIA{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/conflict-corridor-investigate.css?v=2">
+<link rel="stylesheet" href="/static/css/westphalia-investigate.css?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="cci-shell" id="cci-app">
+    {% csrf_token %}
+
+    <!-- AREA A: COMPACT INVESTIGATION CONTROLS -->
+    <header class="cci-hero">
+        <div class="cci-hero-head">
+            <div>
+                <span class="cci-kicker">Conflict Corridor &bull; AI Research Assistant</span>
+                <h1 class="cci-title">Investigate a Conflict</h1>
+                <p class="cci-subtitle">
+                    Enter the countries involved in a conflict. The AI agent will investigate the situation, identify relevant actors, examine relationships, and prepare an evidence-backed report.
+                </p>
+            </div>
+            <div class="cci-hero-actions">
+                <button type="button" class="cci-btn cci-btn-ghost" id="cci-toggle-saved-btn" aria-expanded="false" aria-controls="cci-saved-drawer">
+                    Saved Investigations (<span id="cci-saved-count">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <form id="cci-create-form" class="cci-form" novalidate>
+            <div class="cci-form-main-row">
+                <div class="cci-field cci-field-countries">
+                    <label for="cci-country-search">Starting countries <span class="cci-muted">(minimum 2, up to 10)</span></label>
+                    <div class="cci-country-box">
+                        <div class="cci-chips" id="cci-selected-countries" aria-live="polite"></div>
+                        <div class="cci-country-picker">
+                            <input type="text" id="cci-country-search" class="cci-input cci-input-inline" placeholder="+ Add country (e.g. Russia, Ukraine, India)..." autocomplete="off" aria-label="Search and add starting country">
+                            <div class="cci-country-dropdown" id="cci-country-dropdown" role="listbox" hidden></div>
+                        </div>
+                    </div>
+                    <div class="cci-hint" id="cci-country-hint">Add at least 2 countries to begin.</div>
+                </div>
+
+                <div class="cci-field cci-field-title">
+                    <label for="cci-title-input">Conflict name <span class="cci-muted">(optional — auto-named if blank)</span></label>
+                    <input type="text" id="cci-title-input" class="cci-input" placeholder="e.g. Russia–Ukraine Conflict" maxlength="240">
+                </div>
+
+                <div class="cci-field cci-field-submit">
+                    <button type="submit" class="cci-btn cci-btn-primary cci-btn-lg" id="cci-submit-btn">Start Investigation</button>
+                </div>
+            </div>
+
+            <details class="cci-options-toggle">
+                <summary>Investigation options (depth, date range, research question)</summary>
+                <div class="cci-options-grid">
+                    <div class="cci-field">
+                        <label for="cci-depth-select">Investigation depth</label>
+                        <select id="cci-depth-select" class="cci-select">
+                            <option value="QUICK">Quick overview</option>
+                            <option value="STANDARD" selected>Standard research</option>
+                            <option value="DEEP">Deep research</option>
+                        </select>
+                    </div>
+                    <div class="cci-field">
+                        <label for="cci-start-date">From date</label>
+                        <input type="date" id="cci-start-date" class="cci-input">
+                    </div>
+                    <div class="cci-field">
+                        <label for="cci-end-date">To date</label>
+                        <input type="date" id="cci-end-date" class="cci-input">
+                    </div>
+                    <div class="cci-field cci-field-question">
+                        <label for="cci-question-input">Specific question (optional)</label>
+                        <input type="text" id="cci-question-input" class="cci-input" placeholder="e.g. Which other countries or organizations are involved?">
+                    </div>
+                    <div class="cci-field cci-checkbox-field">
+                        <label class="cci-check-label">
+                            <input type="checkbox" id="cci-historical-check" checked>
+                            Include historical background
+                        </label>
+                    </div>
+                </div>
+            </details>
+
+            <div class="cci-form-error" id="cci-form-error" role="alert" hidden></div>
+        </form>
+
+        <!-- Compact Saved Investigations Strip -->
+        <section class="cci-saved-panel" id="cci-saved-drawer" aria-label="Saved investigations" hidden>
+            <div class="cci-saved-head">
+                <h2>Saved Investigations</h2>
+                <button type="button" class="cci-btn cci-btn-sm" id="cci-refresh-list-btn">Refresh</button>
+            </div>
+            <div id="cci-saved-list" class="cci-saved-grid">Loading saved investigations...</div>
+        </section>
+    </header>
+
+    <!-- AREA B: MAIN INVESTIGATION WORKSPACE -->
+    <main class="cci-workspace" id="cci-workspace">
+        <div class="cci-empty-state" id="cci-empty-state">
+            <h2>Ready to Investigate</h2>
+            <p>Select two or more countries above and click <strong>Start Investigation</strong>, or open a previous investigation from <strong>Saved Investigations</strong>.</p>
+        </div>
+
+        <div id="cci-active-view" hidden>
+            <!-- Real Progress & Summary Header -->
+            <section class="cci-status-card" id="cci-status-banner" aria-live="polite">
+                <div class="cci-status-top">
+                    <div class="cci-status-title-group">
+                        <div class="cci-status-badges">
+                            <span class="cci-badge cci-status-pill" id="cci-active-status">—</span>
+                            <span class="cci-muted" id="cci-active-date">—</span>
+                            <span class="cci-muted" id="cci-graph-backend-badge"></span>
+                        </div>
+                        <h2 class="cci-active-title" id="cci-active-title">—</h2>
+                        <div class="cci-active-countries" id="cci-active-countries"></div>
+                    </div>
+                    <div class="cci-status-actions">
+                        <button type="button" class="cci-btn cci-btn-sm" id="cci-retry-btn">Run Again</button>
+                        <button type="button" class="cci-btn cci-btn-sm cci-btn-danger" id="cci-cancel-btn" hidden>Cancel</button>
+                    </div>
+                </div>
+
+                <!-- 6-Stage Honest Progress Stepper -->
+                <ol class="cci-stages" id="cci-stage-tracker" aria-label="Investigation progress">
+                    <li data-stage="QUEUED"><span>1</span> Starting investigation</li>
+                    <li data-stage="RESEARCHING"><span>2</span> Collecting information</li>
+                    <li data-stage="DISCOVERING_ACTORS"><span>3</span> Identifying countries &amp; actors</li>
+                    <li data-stage="VALIDATING_EVIDENCE"><span>4</span> Checking evidence</li>
+                    <li data-stage="BUILDING_GRAPH"><span>5</span> Building relationship map</li>
+                    <li data-stage="GENERATING_REPORT"><span>6</span> Preparing conflict report</li>
+                </ol>
+
+                <div class="cci-notices" id="cci-warnings-box" hidden></div>
+                <div class="cci-summary-strip" id="cci-kpis"></div>
+            </section>
+
+            <!-- 5 Simple Workspace Tabs -->
+            <nav class="cci-tabs" role="tablist" aria-label="Investigation sections">
+                <button type="button" class="cci-tab active" role="tab" aria-selected="true" id="cci-tab-graph" data-tab="graph" tabindex="0">Relationship Map</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-report" data-tab="report" tabindex="-1">Conflict Report</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-timeline" data-tab="timeline" tabindex="-1">Timeline</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-evidence" data-tab="evidence" tabindex="-1">Evidence</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-activity" data-tab="activity" tabindex="-1">Research Activity</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-review" data-tab="review" tabindex="-1">Human Review &amp; Evaluation</button>
+                <button type="button" class="cci-tab" role="tab" aria-selected="false" id="cci-tab-followup" data-tab="followup" tabindex="-1">Ask Follow-up Questions</button>
+            </nav>
+
+            <!-- TAB 1: INTERACTIVE RELATIONSHIP MAP + ACCESSIBLE TABLE -->
+            <section class="cci-panel" id="cci-panel-graph" role="tabpanel" aria-labelledby="cci-tab-graph">
+                <div class="cci-map-toolbar" role="toolbar" aria-label="Relationship map controls">
+                    <div class="cci-toolbar-group">
+                        <input type="search" id="cci-graph-search" class="cci-input cci-input-sm" placeholder="Find country or group..." aria-label="Search for a country or group">
+                        <select id="cci-graph-layout" class="cci-select cci-select-sm" aria-label="Map layout">
+                            <option value="force">Layout: Smart Network</option>
+                            <option value="grouped">Layout: Grouped Columns</option>
+                            <option value="circular">Layout: Circular</option>
+                        </select>
+                        <select id="cci-graph-cat-filter" class="cci-select cci-select-sm" aria-label="Filter by connection type">
+                            <option value="">All connection types</option>
+                        </select>
+                    </div>
+
+                    <div class="cci-toolbar-group cci-toolbar-toggles">
+                        <label class="cci-toggle-pill"><input type="checkbox" id="cci-toggle-discovered" checked> Discovered groups</label>
+                        <label class="cci-toggle-pill"><input type="checkbox" id="cci-toggle-disputed" checked> Disputed</label>
+                        <label class="cci-toggle-pill"><input type="checkbox" id="cci-toggle-labels"> Show all labels</label>
+                    </div>
+
+                    <div class="cci-toolbar-group cci-toolbar-right">
+                        <div class="cci-segmented" role="group" aria-label="Map or table view">
+                            <button type="button" class="cci-seg-btn active" id="cci-view-map-btn" aria-pressed="true">Map</button>
+                            <button type="button" class="cci-seg-btn" id="cci-view-table-btn" aria-pressed="false">Table</button>
+                        </div>
+                        <button type="button" class="cci-btn cci-btn-sm" id="cci-zoom-in" aria-label="Zoom in">+</button>
+                        <button type="button" class="cci-btn cci-btn-sm" id="cci-zoom-out" aria-label="Zoom out">&minus;</button>
+                        <button type="button" class="cci-btn cci-btn-sm" id="cci-zoom-fit">Fit</button>
+                        <button type="button" class="cci-btn cci-btn-sm" id="cci-reset-layout">Reset Layout</button>
+                        <button
+                            type="button"
+                            class="cci-btn cci-btn-sm wp-fullscreen-btn"
+                            id="cci-fullscreen-btn"
+                            aria-expanded="false"
+                            aria-label="Expand relationship map"
+                            title="Expand relationship map"
+                        >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <polyline points="9 21 3 21 3 15"></polyline>
+                                <line x1="21" y1="3" x2="14" y2="10"></line>
+                                <line x1="3" y1="21" x2="10" y2="14"></line>
+                            </svg>
+                            <span class="wp-fs-label">Expand</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="cci-btn cci-btn-sm cci-btn-primary wp-exit-fullscreen-btn"
+                            id="cci-exit-fullscreen-btn"
+                            aria-label="Exit full-screen relationship map"
+                            title="Exit full-screen (Esc)"
+                            hidden
+                        >
+                            Exit Full Screen
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cci-map-hint" id="cci-map-hint">
+                    Drag any country or group to reorganize the map (positions save automatically). Click a circle or connection line to inspect the evidence.
+                </div>
+
+                <div class="cci-map-stage" id="cci-map-stage">
+                    <div class="cci-graph-canvas-wrap" id="cci-graph-wrap">
+                        <svg id="cci-graph-svg" class="cci-graph-svg" role="img" aria-label="Interactive conflict relationship map"></svg>
+                        <div class="cci-graph-legend" id="cci-graph-legend" aria-label="Map legend">
+                            <span><i class="dot dot-start"></i>Starting country</span>
+                            <span><i class="dot dot-country"></i>Discovered country</span>
+                            <span><i class="dot dot-igo"></i>International org / alliance</span>
+                            <span><i class="dot dot-military"></i>Military / armed group</span>
+                            <span><i class="dot dot-gov"></i>Government / political</span>
+                            <span><i class="dot dot-person"></i>Public figure</span>
+                            <span><i class="line-disputed"></i>Sources disagree</span>
+                        </div>
+                    </div>
+
+                    <!-- Accessible Textual Alternative Table -->
+                    <div class="cci-rel-table-wrap" id="cci-rel-table-wrap" hidden>
+                        <div class="cci-table-head-note">
+                            Textual list of all documented connections currently matching your filters. Click any row to inspect its supporting evidence.
+                        </div>
+                        <div class="cci-table-scroll">
+                            <table class="cci-table" id="cci-rel-table">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>Connection</th>
+                                        <th>To</th>
+                                        <th>Category</th>
+                                        <th>Evidence status</th>
+                                        <th>Evidence strength</th>
+                                        <th>Time period</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cci-rel-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CONFLICT REPORT -->
+            <section class="cci-panel" id="cci-panel-report" role="tabpanel" aria-labelledby="cci-tab-report" hidden>
+                <div id="cci-report-container" class="cci-report-container">Loading conflict report...</div>
+            </section>
+
+            <!-- TAB 3: TIMELINE -->
+            <section class="cci-panel" id="cci-panel-timeline" role="tabpanel" aria-labelledby="cci-tab-timeline" hidden>
+                <div class="cci-panel-controls">
+                    <button type="button" class="cci-btn cci-btn-sm active" data-era="">All periods</button>
+                    <button type="button" class="cci-btn cci-btn-sm" data-era="HISTORICAL">Historical background</button>
+                    <button type="button" class="cci-btn cci-btn-sm" data-era="MODERN">Recent developments</button>
+                </div>
+                <div id="cci-timeline-list" class="cci-timeline-list">Loading timeline...</div>
+            </section>
+
+            <!-- TAB 4: EVIDENCE -->
+            <section class="cci-panel" id="cci-panel-evidence" role="tabpanel" aria-labelledby="cci-tab-evidence" hidden>
+                <div id="cci-evidence-container" class="cci-evidence-container">Loading evidence...</div>
+            </section>
+
+            <!-- TAB 5: RESEARCH ACTIVITY (PHASE A8) -->
+            <section class="cci-panel" id="cci-panel-activity" role="tabpanel" aria-labelledby="cci-tab-activity" hidden>
+                <div id="cci-activity-container" class="cci-evidence-container">Loading research activity...</div>
+            </section>
+
+            <!-- TAB 6: HUMAN REVIEW & EVALUATION WORKSPACE (PHASE A11) -->
+            <section class="cci-panel" id="cci-panel-review" role="tabpanel" aria-labelledby="cci-tab-review" hidden>
+                <div id="cci-review-container" class="cci-evidence-container">Loading Human Review &amp; Evaluation workspace...</div>
+            </section>
+
+            <!-- TAB 5: ASK FOLLOW-UP QUESTIONS -->
+            <section class="cci-panel" id="cci-panel-followup" role="tabpanel" aria-labelledby="cci-tab-followup" hidden>
+                <div class="cci-followup-box">
+                    <div class="cci-followup-prompts">
+                        <span class="cci-muted">Try asking:</span>
+                        <button type="button" class="cci-chip-btn" data-prompt="Which additional countries and groups were discovered?">Discovered countries &amp; groups</button>
+                        <button type="button" class="cci-chip-btn" data-prompt="Where do the sources disagree or show disputed claims?">Where sources disagree</button>
+                        <button type="button" class="cci-chip-btn" data-prompt="What historical background connects these countries?">Historical background</button>
+                    </div>
+                    <div id="cci-followup-thread" class="cci-followup-thread"></div>
+                    <form id="cci-followup-form" class="cci-followup-form">
+                        <input type="text" id="cci-followup-input" class="cci-input" placeholder="Ask a question based on what this investigation found..." required maxlength="450">
+                        <button type="submit" class="cci-btn cci-btn-primary" id="cci-followup-submit">Ask</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- AREA C: CONTEXTUAL DETAILS & EVIDENCE DRAWER (CLOSED BY DEFAULT) -->
+    <div class="cci-drawer-backdrop" id="cci-drawer-backdrop" hidden></div>
+    <aside class="cci-drawer" id="cci-context-drawer" role="dialog" aria-modal="false" aria-labelledby="cci-drawer-title" hidden>
+        <div class="cci-drawer-head">
+            <h3 id="cci-drawer-title">Details &amp; Evidence</h3>
+            <button type="button" class="cci-btn cci-btn-sm" id="cci-drawer-close" aria-label="Close details panel">&times; Close</button>
+        </div>
+        <div class="cci-drawer-body" id="cci-drawer-body"></div>
+    </aside>
+
+    <!-- ACCESSIBLE TOOLTIP POPOVER (DESKTOP HOVER/FOCUS + MOBILE TAP) -->
+    <div class="cci-tooltip-pop" id="cci-tooltip-pop" role="tooltip" hidden></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/conflict-corridor-investigate.js?v=12"></script>
+{% endblock %}

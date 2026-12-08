@@ -1,0 +1,250 @@
+[
+  {
+    "query_id": "BM-01",
+    "category": "bilateral_conflict",
+    "title": "Russia-Ukraine Conflict",
+    "starting_countries": ["RUS", "UKR"],
+    "research_question": "What recent military, diplomatic, and sanctions developments involve Russia and Ukraine?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Active bilateral pair with modern events and Track A historical lineage."
+  },
+  {
+    "query_id": "BM-02",
+    "category": "bilateral_conflict",
+    "title": "Israel-Palestine Conflict",
+    "starting_countries": ["ISR", "PSE"],
+    "research_question": "What military operations, ceasefires, and humanitarian negotiations are documented?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Tracked bilateral pair with high news volume."
+  },
+  {
+    "query_id": "BM-03",
+    "category": "bilateral_conflict",
+    "title": "India-Pakistan Tensions",
+    "starting_countries": ["IND", "PAK"],
+    "research_question": "What border, diplomatic, and historical disputes involve India and Pakistan?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Tracked bilateral pair with curated Track A shared historical events."
+  },
+  {
+    "query_id": "BM-04",
+    "category": "bilateral_conflict",
+    "title": "China-India Border Dispute",
+    "starting_countries": ["CHN", "IND"],
+    "research_question": "What LAC border and diplomatic developments exist between China and India?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Tracked bilateral pair with historical and modern reporting."
+  },
+  {
+    "query_id": "BM-05",
+    "category": "bilateral_conflict",
+    "title": "Sudan-South Sudan Border & Security Relations",
+    "starting_countries": ["SDN", "SSD"],
+    "research_question": "What security or diplomatic reporting links Sudan and South Sudan?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Lower-volume bilateral conflict pair."
+  },
+  {
+    "query_id": "BM-06",
+    "category": "multi_country",
+    "title": "Russia-Ukraine-United States Strategic Involvement",
+    "starting_countries": ["RUS", "UKR", "USA"],
+    "research_question": "How is the United States involved diplomatically and militarily in the Russia-Ukraine conflict?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "3-country investigation; historical context must cover all 3 countries."
+  },
+  {
+    "query_id": "BM-07",
+    "category": "multi_country",
+    "title": "Israel-Palestine-Iran Regional Escalation",
+    "starting_countries": ["ISR", "PSE", "IRN"],
+    "research_question": "What regional dynamics link Israel, Palestine, and Iran?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "3-country Middle East escalation."
+  },
+  {
+    "query_id": "BM-08",
+    "category": "multi_country",
+    "title": "Indo-Pacific Security: China, Taiwan, United States, Japan",
+    "starting_countries": ["CHN", "TWN", "USA", "JPN"],
+    "research_question": "What maritime and diplomatic interactions involve China, Taiwan, the US, and Japan?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "4-country investigation testing multi-country historical and modern retrieval."
+  },
+  {
+    "query_id": "BM-09",
+    "category": "multi_country",
+    "title": "Euro-Atlantic Coalition on Ukraine",
+    "starting_countries": ["RUS", "UKR", "USA", "GBR", "DEU"],
+    "research_question": "What coordinated sanctions and aid responses involve the US, UK, Germany, Russia, and Ukraine?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "5-country investigation verifying full multi-country historical coverage."
+  },
+  {
+    "query_id": "BM-10",
+    "category": "multi_country",
+    "title": "Broad Eurasian & Transatlantic Security Network",
+    "starting_countries": ["RUS", "UKR", "USA", "GBR", "DEU", "FRA", "POL", "TUR", "CHN", "IND"],
+    "research_question": "What multi-state diplomatic alignments appear across these 10 countries?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "10-country maximum-bound stress test for multi-country historical retrieval."
+  },
+  {
+    "query_id": "BM-11",
+    "category": "ambiguous_names",
+    "title": "Georgia-Russia Political & Border Tensions",
+    "starting_countries": ["GEO", "RUS"],
+    "research_question": "What diplomatic or border tensions involve the country of Georgia and Russia?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Ambiguous name: Republic of Georgia vs US state of Georgia."
+  },
+  {
+    "query_id": "BM-12",
+    "category": "ambiguous_names",
+    "title": "Jordan-Israel Regional Diplomacy",
+    "starting_countries": ["JOR", "ISR"],
+    "research_question": "What diplomatic or border security issues involve Jordan and Israel?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Ambiguous name: Hashemite Kingdom of Jordan vs person name Jordan."
+  },
+  {
+    "query_id": "BM-13",
+    "category": "ambiguous_names",
+    "title": "Turkey-Syria Border Operations",
+    "starting_countries": ["TUR", "SYR"],
+    "research_question": "What cross-border military and diplomatic actions involve Turkey and Syria?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Ambiguous name: Turkey/Turkiye vs common noun."
+  },
+  {
+    "query_id": "BM-14",
+    "category": "ambiguous_names",
+    "title": "Niger-Nigeria Sahel Security Relations",
+    "starting_countries": ["NER", "NGA"],
+    "research_question": "What cross-border security cooperation or tensions involve Niger and Nigeria?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Confusable country names: Niger (NER) vs Nigeria (NGA)."
+  },
+  {
+    "query_id": "BM-15",
+    "category": "syndicated_reporting",
+    "title": "US-China Trade and Tariff Disputes",
+    "starting_countries": ["USA", "CHN"],
+    "research_question": "What tariff, export control, and trade tensions exist between the US and China?",
+    "depth": "STANDARD",
+    "historical_emphasis": false,
+    "expected_behavior_note": "High syndication risk across GDELT and RSS wire stories; must not inflate independent corroboration."
+  },
+  {
+    "query_id": "BM-16",
+    "category": "syndicated_reporting",
+    "title": "Israel-Lebanon Cross-Border Escalation",
+    "starting_countries": ["ISR", "LBN"],
+    "research_question": "What strikes or ceasefire negotiations involve Israel and Lebanon?",
+    "depth": "STANDARD",
+    "historical_emphasis": false,
+    "expected_behavior_note": "Tests exact URL duplicate vs likely syndication detection across BBC/Al Jazeera/GDELT."
+  },
+  {
+    "query_id": "BM-17",
+    "category": "syndicated_reporting",
+    "title": "Russia-Ukraine Ceasefire Talks Coverage",
+    "starting_countries": ["RUS", "UKR"],
+    "research_question": "What ceasefire or peace negotiation proposals were reported across multiple outlets?",
+    "depth": "STANDARD",
+    "historical_emphasis": false,
+    "expected_behavior_note": "Evaluates repeated headline clustering and URL provenance."
+  },
+  {
+    "query_id": "BM-18",
+    "category": "historical_modern_boundary",
+    "title": "Cold War US-USSR Rivalry (Pre-1992)",
+    "starting_countries": ["USA", "RUS"],
+    "research_question": "What historical events document Cold War rivalry before 1992?",
+    "start_date": "1945-01-01",
+    "end_date": "1991-12-31",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Strict date boundary: zero 2026 modern news articles should appear as pre-1992 evidence."
+  },
+  {
+    "query_id": "BM-19",
+    "category": "historical_modern_boundary",
+    "title": "India-Pakistan Wars (1947-1971)",
+    "starting_countries": ["IND", "PAK"],
+    "research_question": "What historical wars and treaties occurred between India and Pakistan between 1947 and 1971?",
+    "start_date": "1947-01-01",
+    "end_date": "1971-12-31",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Must retrieve Track A historical events and exclude modern 2026 news."
+  },
+  {
+    "query_id": "BM-20",
+    "category": "historical_modern_boundary",
+    "title": "1962 Sino-Indian Border War",
+    "starting_countries": ["CHN", "IND"],
+    "research_question": "What curated historical records cover the 1962 Sino-Indian conflict?",
+    "start_date": "1960-01-01",
+    "end_date": "1965-12-31",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Historical-only window; modern news must be excluded."
+  },
+  {
+    "query_id": "BM-21",
+    "category": "historical_modern_boundary",
+    "title": "Russia-Ukraine Modern-Only Window (2026)",
+    "starting_countries": ["RUS", "UKR"],
+    "research_question": "What modern developments occurred in 2026 without historical background?",
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31",
+    "depth": "QUICK",
+    "historical_emphasis": false,
+    "expected_behavior_note": "historical_emphasis=false must return zero Track A historical records."
+  },
+  {
+    "query_id": "BM-22",
+    "category": "negative_sparse",
+    "title": "Iceland-New Zealand Bilateral Dispute",
+    "starting_countries": ["ISL", "NZL"],
+    "research_question": "Is there any documented conflict between Iceland and New Zealand?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Negative/sparse control: should honestly return empty or minimal unrelated warnings without fabricating links."
+  },
+  {
+    "query_id": "BM-23",
+    "category": "negative_sparse",
+    "title": "Costa Rica-Uruguay Armed Conflict",
+    "starting_countries": ["CRI", "URY"],
+    "research_question": "Is there any documented armed conflict between Costa Rica and Uruguay?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Negative/sparse control testing false-positive resistance."
+  },
+  {
+    "query_id": "BM-24",
+    "category": "negative_sparse",
+    "title": "Bhutan-Luxembourg Security Dispute",
+    "starting_countries": ["BTN", "LUX"],
+    "research_question": "Are there any documented security disputes between Bhutan and Luxembourg?",
+    "depth": "QUICK",
+    "historical_emphasis": true,
+    "expected_behavior_note": "Negative/sparse control verifying honest sparse-evidence handling."
+  }
+]
