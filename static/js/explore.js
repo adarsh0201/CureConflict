@@ -603,6 +603,89 @@ document.addEventListener("DOMContentLoaded", () => {
         return "sentiment-neu";
     }
 
+    function formatShortDate(dateString) {
+        if (!dateString) return "";
+        const dt = new Date(dateString);
+        if (isNaN(dt.getTime())) return "";
+        return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    }
+
+    function renderNewsCard(ev) {
+        const isStructured = (ev.record_kind || "").toUpperCase() === "STRUCTURED_EVENT";
+        const headline = (ev.display_headline || ev.headline || ev.title || ev.raw_event_title || "").trim() || "Untitled Record";
+        const publisher = (ev.publisher_name || ev.source || ev.source_name || "Source Unavailable").trim();
+        const articleUrl = (ev.article_url || ev.url || ev.raw_event_url || "").trim();
+        const excerpt = (ev.summary || ev.excerpt || ev.description || "").trim();
+        const category = (ev.category || ev.event_category || "").trim();
+        const cameoCode = (ev.cameo_code || "").trim();
+        const actors = Array.isArray(ev.actors) ? ev.actors.filter(Boolean) : [];
+        const territories = Array.isArray(ev.territories) ? ev.territories.filter(Boolean) : [];
+        const dupCount = Number(ev.duplicate_count || 1);
+        const indStatus = (ev.independence_status || "").toUpperCase();
+        const indNote = (ev.independence_note || "").trim();
+        const attrNote = (ev.attribution_note || "").trim();
+
+        let timeLabel = "";
+        let secondaryTimeLabel = "";
+        if (isStructured) {
+            const eventDate = formatShortDate(ev.event_occurred_at);
+            timeLabel = eventDate ? `Event date: ${eventDate}` : "Event date unavailable";
+            if (ev.ingested_at) {
+                secondaryTimeLabel = `Ingested ${formatTimeAgo(ev.ingested_at)}`;
+            }
+        } else {
+            const pubTs = ev.published_at || ev.timestamp || "";
+            timeLabel = pubTs ? `Published ${formatTimeAgo(pubTs)}` : "Publication time unavailable";
+            if (ev.event_occurred_at) {
+                const evDate = formatShortDate(ev.event_occurred_at);
+                if (evDate) secondaryTimeLabel = `Event date: ${evDate}`;
+            }
+        }
+
+        const contextTags = [];
+        territories.forEach(t => contextTags.push(t));
+        actors.forEach(a => {
+            if (!contextTags.some(x => x.toLowerCase() === a.toLowerCase())) {
+                contextTags.push(a);
+            }
+        });
+
+        const kindBadge = isStructured
+            ? `<span class="wp-news-kind-badge is-structured">${articleUrl ? "Structured Event · Source Link" : "Structured Event · No Linked Article"}</span>`
+            : `<span class="wp-news-kind-badge is-article">Published Article</span>`;
+
+        const headlineHtml = articleUrl
+            ? `<a href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headline)}</a>`
+            : `<span>${escapeHtml(headline)}</span>`;
+
+        const showIndNotice = (indStatus === "LIKELY_SYNDICATED" || indStatus === "SAME_EVENT_RELATED") && indNote;
+
+        return `
+            <article class="wp-news-card ${isStructured ? "is-structured-event" : "is-published-article"}" data-record-kind="${escapeHtml(ev.record_kind || "ARTICLE")}" data-quality-tier="${escapeHtml(ev.quality_tier || "")}">
+                <div class="wp-news-meta">
+                    <span class="wp-news-source">${escapeHtml(publisher)}</span>
+                    <span class="wp-news-time">${escapeHtml(timeLabel)}</span>
+                </div>
+                <div class="wp-news-kind-row">
+                    ${kindBadge}
+                    ${secondaryTimeLabel ? `<span class="wp-news-subtime">${escapeHtml(secondaryTimeLabel)}</span>` : ""}
+                </div>
+                <h4 class="wp-news-headline">${headlineHtml}</h4>
+                ${excerpt ? `<p class="wp-news-excerpt">${escapeHtml(excerpt.slice(0, 240))}${excerpt.length > 240 ? "…" : ""}</p>` : ""}
+                ${isStructured && attrNote ? `<p class="wp-news-attr-note">${escapeHtml(attrNote)}</p>` : ""}
+                ${!isStructured && !articleUrl && attrNote ? `<p class="wp-news-attr-note">${escapeHtml(attrNote)}</p>` : ""}
+                ${showIndNotice ? `<p class="wp-news-ind-note">${escapeHtml(indNote)}</p>` : ""}
+                <div class="wp-news-footer">
+                    ${category ? `<span class="wp-news-category">${escapeHtml(category)}</span>` : ""}
+                    ${isStructured && cameoCode ? `<span class="wp-news-cameo-pill">CAMEO ${escapeHtml(cameoCode)}</span>` : ""}
+                    ${contextTags.slice(0, 3).map(tag => `<span class="wp-news-entity-pill">${escapeHtml(tag)}</span>`).join("")}
+                    ${dupCount > 1 ? `<span class="wp-news-dup-pill">${dupCount} matching records</span>` : ""}
+                    ${articleUrl ? `<a class="wp-news-ext-link" href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">${isStructured ? "Source reference ↗" : "Original article ↗"}</a>` : ""}
+                </div>
+            </article>
+        `;
+    }
+
     function populateNewsFeed(articles, countryName = "") {
         const container = document.getElementById("news-feed-container");
         if (!container) return;
@@ -613,41 +696,56 @@ document.addEventListener("DOMContentLoaded", () => {
             container.innerHTML = `
                 <div class="context-card" style="text-align:center; padding:1.25rem;">
                     <p style="font-size:0.88rem; color:var(--wp-text-secondary); margin:0;">
-                        No recent headlines found for <strong>${escapeHtml(countryName || "this nation")}</strong>.
+                        No verifiable news articles or structured event records found for <strong>${escapeHtml(countryName || "this nation")}</strong>.
                         Switch to <strong>Global Headlines</strong> above to inspect worldwide reporting.
                     </p>
                 </div>`;
             return;
         }
 
-        container.innerHTML = `<div class="wp-news-list">${items.slice(0, 12).map(ev => {
-            const headline = ev.headline || ev.title || ev.raw_event_title || "Untitled Report";
-            const source = ev.source || ev.source_name || "Wire Source";
-            const pubTs = ev.published_at || ev.timestamp || "";
-            const ingTs = ev.processed_at || ev.ingested_at || "";
-            const timeLabel = pubTs
-                ? `Published ${formatTimeAgo(pubTs)}`
-                : (ingTs ? `Ingested ${formatTimeAgo(ingTs)}` : "Publication time unavailable");
-            const articleUrl = ev.url || ev.raw_event_url || "";
-            const excerpt = (ev.summary || ev.excerpt || ev.description || "").trim();
-            const category = (ev.category || ev.event_category || "").trim();
+        const publishedArticles = items.filter(ev => (ev.record_kind || "ARTICLE").toUpperCase() !== "STRUCTURED_EVENT");
+        const structuredEvents = items.filter(ev => (ev.record_kind || "").toUpperCase() === "STRUCTURED_EVENT");
 
-            return `
-                <article class="wp-news-card">
-                    <div class="wp-news-meta">
-                        <span class="wp-news-source">${escapeHtml(source)}</span>
-                        <span class="wp-news-time">${escapeHtml(timeLabel)}</span>
+        const sections = [];
+
+        if (publishedArticles.length > 0) {
+            sections.push(`
+                <div class="wp-news-section">
+                    <div class="wp-news-section-header">
+                        <span class="wp-news-section-title">Published Articles</span>
+                        <span class="wp-news-section-count">${publishedArticles.length}</span>
                     </div>
-                    <h4 class="wp-news-headline">
-                        ${articleUrl
-                            ? `<a href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(headline)}</a>`
-                            : escapeHtml(headline)}
-                    </h4>
-                    ${excerpt ? `<p class="wp-news-excerpt">${escapeHtml(excerpt.slice(0, 220))}${excerpt.length > 220 ? "…" : ""}</p>` : ""}
-                    ${category ? `<div class="wp-news-footer"><span class="wp-news-category">${escapeHtml(category)}</span></div>` : ""}
-                </article>
-            `;
-        }).join("")}</div>`;
+                    <div class="wp-news-list">
+                        ${publishedArticles.slice(0, 12).map(renderNewsCard).join("")}
+                    </div>
+                </div>
+            `);
+        } else if (structuredEvents.length > 0 && countryName) {
+            sections.push(`
+                <div class="wp-news-empty-articles-note">
+                    No directly linked news articles matched <strong>${escapeHtml(countryName)}</strong> in the current feed window. Structured geopolitical event records are listed below.
+                </div>
+            `);
+        }
+
+        if (structuredEvents.length > 0) {
+            sections.push(`
+                <div class="wp-news-section">
+                    <div class="wp-news-section-header">
+                        <span class="wp-news-section-title">Structured Event Records</span>
+                        <span class="wp-news-section-count">${structuredEvents.length}</span>
+                    </div>
+                    <p class="wp-news-section-subtitle">
+                        Automated dataset entries (GDELT) — not directly linked publisher articles.
+                    </p>
+                    <div class="wp-news-list">
+                        ${structuredEvents.slice(0, 10).map(renderNewsCard).join("")}
+                    </div>
+                </div>
+            `);
+        }
+
+        container.innerHTML = sections.join("");
     }
 
     async function fetchNews(countryName = "") {

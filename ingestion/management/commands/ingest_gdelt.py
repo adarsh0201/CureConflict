@@ -121,18 +121,23 @@ class Command(BaseCommand):
                                     total_skipped += 1
                                     continue
 
-                                # Extract GDELT fields
+                                # Extract GDELT 2.0 fields (61 tab-delimited columns, 0-indexed 0..60)
                                 # row[1]: Date (YYYYMMDD)
                                 # row[6]: Actor1Name, row[7]: Actor1CountryCode
                                 # row[16]: Actor2Name, row[17]: Actor2CountryCode
                                 # row[26]: EventCode (CAMEO)
                                 # row[30]: GoldsteinScale (-10.0 to +10.0)
-                                # row[53] or row[57]: SourceURL
+                                # row[52]: ActionGeo_FullName, row[53]: ActionGeo_CountryCode
+                                # row[60]: SOURCEURL (GDELT 2.0); row[57] fallback for GDELT 1.0
                                 raw_date = row[1]
                                 actor1 = row[6].strip() if len(row) > 6 else ""
+                                actor1_country = row[7].strip() if len(row) > 7 else ""
                                 actor2 = row[16].strip() if len(row) > 16 else ""
+                                actor2_country = row[17].strip() if len(row) > 17 else ""
                                 cameo_code = row[26].strip() if len(row) > 26 else ""
-                                
+                                action_geo = row[52].strip() if len(row) > 52 else ""
+                                action_geo_country = row[53].strip() if len(row) > 53 else ""
+
                                 goldstein = None
                                 try:
                                     goldstein = float(row[30]) if len(row) > 30 and row[30] else None
@@ -140,23 +145,28 @@ class Command(BaseCommand):
                                     goldstein = None
 
                                 source_url = ""
-                                if len(row) > 57 and row[57].startswith("http"):
-                                    source_url = row[57]
-                                elif len(row) > 53 and row[53].startswith("http"):
-                                    source_url = row[53]
+                                for col_idx in (60, 57, 53):
+                                    if len(row) > col_idx:
+                                        candidate = row[col_idx].strip()
+                                        if candidate.startswith(("http://", "https://")):
+                                            source_url = candidate
+                                            break
 
                                 try:
                                     event_date = datetime.strptime(raw_date, "%Y%m%d").replace(tzinfo=dt_timezone.utc)
                                 except Exception:
                                     event_date = timezone.now()
 
-                                # Synthesize descriptive title and text for NLP
+                                # Synthesize descriptive structured-event text for NLP
                                 if actor1 and actor2:
                                     title = f"Bilateral event between {actor1} and {actor2} [CAMEO: {cameo_code}]"
                                     content = f"Recorded international event involving {actor1} and {actor2}. CAMEO taxonomy classification: {cameo_code}. Goldstein score: {goldstein}."
                                 elif actor1:
                                     title = f"Geopolitical event involving {actor1} [CAMEO: {cameo_code}]"
                                     content = f"Event involving primary actor {actor1}. CAMEO taxonomy classification: {cameo_code}. Goldstein score: {goldstein}."
+                                elif actor2:
+                                    title = f"Geopolitical event involving {actor2} [CAMEO: {cameo_code}]"
+                                    content = f"Event involving secondary actor {actor2}. CAMEO taxonomy classification: {cameo_code}. Goldstein score: {goldstein}."
                                 else:
                                     title = f"GDELT Geopolitical Event #{global_event_id} [CAMEO: {cameo_code}]"
                                     content = f"CAMEO classification: {cameo_code}. Goldstein score: {goldstein}."
@@ -173,7 +183,11 @@ class Command(BaseCommand):
                                         "event_code": cameo_code,
                                         "goldstein_score": goldstein,
                                         "actor1": actor1,
+                                        "actor1_country": actor1_country,
                                         "actor2": actor2,
+                                        "actor2_country": actor2_country,
+                                        "action_geo": action_geo,
+                                        "action_geo_country": action_geo_country,
                                         "source_url": source_url,
                                     },
                                 )

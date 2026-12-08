@@ -58,6 +58,102 @@ class ProcessedEventSerializer(serializers.ModelSerializer):
     primary_territory_code = serializers.CharField(source="primary_territory.iso3", read_only=True)
     secondary_territory_code = serializers.CharField(source="secondary_territory.iso3", read_only=True)
 
+    # Phase N1: Structured quality, attribution, CAMEO description & independence metadata
+    record_kind = serializers.SerializerMethodField()
+    quality_tier = serializers.SerializerMethodField()
+    display_headline = serializers.SerializerMethodField()
+    summary = serializers.SerializerMethodField()
+    summary_source = serializers.SerializerMethodField()
+    publisher_name = serializers.SerializerMethodField()
+    source_type = serializers.SerializerMethodField()
+    article_url = serializers.SerializerMethodField()
+    source_domain = serializers.SerializerMethodField()
+    attribution_note = serializers.SerializerMethodField()
+    cameo_description = serializers.SerializerMethodField()
+    cameo_match_level = serializers.SerializerMethodField()
+    actors = serializers.SerializerMethodField()
+    territories = serializers.SerializerMethodField()
+    published_at = serializers.SerializerMethodField()
+    event_occurred_at = serializers.SerializerMethodField()
+    ingested_at = serializers.SerializerMethodField()
+    independence_status = serializers.SerializerMethodField()
+    independence_note = serializers.SerializerMethodField()
+    duplicate_count = serializers.SerializerMethodField()
+
+    def _get_news_meta(self, obj):
+        cache = self.context.get("news_meta_by_id")
+        if isinstance(cache, dict) and obj.id in cache:
+            return cache[obj.id]
+        if not hasattr(self, "_local_news_meta"):
+            self._local_news_meta = {}
+        if obj.id not in self._local_news_meta:
+            from api.news_quality import classify_news_record
+            self._local_news_meta[obj.id] = classify_news_record(obj)
+        return self._local_news_meta[obj.id]
+
+    def _iso_or_none(self, dt):
+        return dt.isoformat() if dt is not None else None
+
+    def get_record_kind(self, obj):
+        return self._get_news_meta(obj)["record_kind"]
+
+    def get_quality_tier(self, obj):
+        return self._get_news_meta(obj)["quality_tier"]
+
+    def get_display_headline(self, obj):
+        return self._get_news_meta(obj)["display_headline"]
+
+    def get_summary(self, obj):
+        return self._get_news_meta(obj)["summary"]
+
+    def get_summary_source(self, obj):
+        return self._get_news_meta(obj)["summary_source"]
+
+    def get_publisher_name(self, obj):
+        return self._get_news_meta(obj)["publisher_name"]
+
+    def get_source_type(self, obj):
+        return self._get_news_meta(obj)["source_type"]
+
+    def get_article_url(self, obj):
+        return self._get_news_meta(obj)["article_url"]
+
+    def get_source_domain(self, obj):
+        return self._get_news_meta(obj)["source_domain"]
+
+    def get_attribution_note(self, obj):
+        return self._get_news_meta(obj)["attribution_note"]
+
+    def get_cameo_description(self, obj):
+        return self._get_news_meta(obj)["cameo_description"]
+
+    def get_cameo_match_level(self, obj):
+        return self._get_news_meta(obj)["cameo_match_level"]
+
+    def get_actors(self, obj):
+        return self._get_news_meta(obj)["actors"]
+
+    def get_territories(self, obj):
+        return self._get_news_meta(obj)["territories"]
+
+    def get_published_at(self, obj):
+        return self._iso_or_none(self._get_news_meta(obj)["published_at"])
+
+    def get_event_occurred_at(self, obj):
+        return self._iso_or_none(self._get_news_meta(obj)["event_occurred_at"])
+
+    def get_ingested_at(self, obj):
+        return self._iso_or_none(self._get_news_meta(obj)["ingested_at"])
+
+    def get_independence_status(self, obj):
+        return self._get_news_meta(obj)["independence_status"]
+
+    def get_independence_note(self, obj):
+        return self._get_news_meta(obj)["independence_note"]
+
+    def get_duplicate_count(self, obj):
+        return self._get_news_meta(obj)["duplicate_count"]
+
     class Meta:
         model = ProcessedEvent
         fields = [
@@ -79,6 +175,27 @@ class ProcessedEventSerializer(serializers.ModelSerializer):
             "sentiment_score",
             "entities_detected",
             "processed_at",
+            # Phase N1 enriched fields
+            "record_kind",
+            "quality_tier",
+            "display_headline",
+            "summary",
+            "summary_source",
+            "publisher_name",
+            "source_type",
+            "article_url",
+            "source_domain",
+            "attribution_note",
+            "cameo_description",
+            "cameo_match_level",
+            "actors",
+            "territories",
+            "published_at",
+            "event_occurred_at",
+            "ingested_at",
+            "independence_status",
+            "independence_note",
+            "duplicate_count",
         ]
 
 

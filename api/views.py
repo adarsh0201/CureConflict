@@ -86,10 +86,75 @@ class ProcessedEventViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
     def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())[:10]
-        serializer = self.get_serializer(queryset, many=True)
+        from django.db.models import Q
+        from api.news_quality import KIND_ARTICLE, KIND_STRUCTURED_EVENT, curate_news_feed
+
+        filtered_qs = self.filter_queryset(self.get_queryset())
+
+        include_insufficient = str(request.query_params.get("include_insufficient", "")).lower() in {"1", "true", "yes"}
+        record_kind_param = str(request.query_params.get("record_kind", "")).strip().upper()
+        record_kind_filter = (
+            record_kind_param if record_kind_param in {KIND_ARTICLE, KIND_STRUCTURED_EVENT} else None
+        )
+        try:
+            limit = max(1, min(int(request.query_params.get("limit", 15)), 50))
+        except (TypeError, ValueError):
+            limit = 15
+        try:
+            offset = max(0, int(request.query_params.get("offset", 0)))
+        except (TypeError, ValueError):
+            offset = 0
+
+        pool_size = max(45, offset + limit + 25)
+        # Fetch balanced pools by source type so high-volume GDELT structured events
+        # (even with recovered SOURCEURLs) cannot drown out RSS / News API articles,
+        # while structured events remain queryable via ?record_kind=STRUCTURED_EVENT.
+        article_pool = list(
+            filtered_qs.filter(
+                raw_event__source__source_type__in=["RSS", "NEWS_API"]
+            )[:pool_size]
+        )
+        structured_pool = list(
+            filtered_qs.filter(
+                raw_event__source__source_type="GDELT"
+            )[:pool_size]
+        )
+
+        # Preserve any non-RSS/non-GDELT rows if present
+        seen_ids = set()
+        candidates = []
+        for obj in article_pool + structured_pool:
+            if obj.id not in seen_ids:
+                seen_ids.add(obj.id)
+                candidates.append(obj)
+        if not candidates:
+            candidates = list(filtered_qs[:pool_size])
+
+        curated = curate_news_feed(
+            candidates,
+            include_insufficient=include_insufficient,
+            record_kind_filter=record_kind_filter,
+            limit=limit,
+            offset=offset,
+        )
+        items = [pe for pe, _ in curated["items"]]
+        meta_by_id = {pe.id: meta for pe, meta in curated["items"]}
+
+        ctx = self.get_serializer_context()
+        ctx["news_meta_by_id"] = meta_by_id
+        serializer = self.get_serializer(items, many=True, context=ctx)
+        stats = curated["stats"]
+
         return Response({
             "count": len(serializer.data),
+            "total_curated_count": stats["total_curated_count"],
+            "limit": stats["limit"],
+            "offset": stats["offset"],
+            "has_more": stats["has_more"],
+            "article_count": stats["article_count"],
+            "structured_event_count": stats["structured_event_count"],
+            "suppressed_insufficient_count": stats["suppressed_insufficient_count"],
+            "collapsed_duplicate_count": stats["collapsed_duplicate_count"],
             "results": serializer.data,
         })
 
